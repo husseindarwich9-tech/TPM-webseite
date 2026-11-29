@@ -80,10 +80,28 @@ const social = firma.social.filter((s): s is { name: (typeof firma.social)[numbe
       {social.length > 0 && (
         <>
           <p class="col__title mono col__title--gap">Social Media</p>
+          {/* Offizieller Instagram-Farbverlauf für das Symbol */}
+          <svg width="0" height="0" aria-hidden="true" focusable="false" class="social__defs">
+            <defs>
+              <linearGradient id="social-instagram-verlauf" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="#FEDA75" />
+                <stop offset="0.25" stop-color="#FA7E1E" />
+                <stop offset="0.5" stop-color="#D62976" />
+                <stop offset="0.75" stop-color="#962FBF" />
+                <stop offset="1" stop-color="#4F5BD5" />
+              </linearGradient>
+            </defs>
+          </svg>
           <ul role="list" class="social">
             {social.map((s) => (
               <li>
-                <a href={s.url} rel="noopener" target="_blank" aria-label={`${s.name} (öffnet in neuem Tab)`}>
+                <a
+                  href={s.url}
+                  rel="noopener"
+                  target="_blank"
+                  aria-label={`${s.name} (öffnet in neuem Tab)`}
+                  class={`social__${s.name.toLowerCase()}`}
+                >
                   <Icon name={s.name.toLowerCase() as 'instagram' | 'tiktok' | 'linkedin'} />
                 </a>
               </li>
@@ -243,6 +261,24 @@ const social = firma.social.filter((s): s is { name: (typeof firma.social)[numbe
   .social a:hover {
     background: var(--blue);
     border-color: var(--blue);
+  }
+  /* Symbole in den offiziellen Markenfarben */
+  .social__defs {
+    position: absolute;
+  }
+  .social__instagram :global(.icon) {
+    stroke: url(#social-instagram-verlauf);
+    color: #d62976;
+  }
+  .social__tiktok :global(.icon) {
+    color: #ffffff;
+    filter: drop-shadow(-1px -1px 0 #25f4ee) drop-shadow(1px 1px 0 #fe2c55);
+  }
+  .social__linkedin :global(.icon) {
+    color: #ffffff;
+    background: #0a66c2;
+    border-radius: 3px;
+    padding: 3px;
   }
   .bottom {
     position: relative;

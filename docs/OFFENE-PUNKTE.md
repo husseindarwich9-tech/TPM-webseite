@@ -16,7 +16,9 @@ Erfunden wurde nichts: Keine Zahlen, Projekte, Bewertungen, Zertifikate, Preise 
 | Foto „Mitarbeitende bei der Arbeit“ | Karriere | Platzhalterfläche mit Hinweis |
 | Foto einer fertigen Gewerbefläche (echtes TPM-Projekt) | Gewerbe & Hausverwaltungen | Platzhalterfläche mit Hinweis |
 | Projektfotos je Leistung (optional) | Leistungsseiten | Als `bilder-vom-kunden/leistung-<slug>.jpg` ablegen, erscheint automatisch |
-| Links zu Instagram, TikTok, LinkedIn | Footer | Der Bereich „Social Media“ ist ausgeblendet, solange kein Link eingetragen ist (`src/data/firma.ts` → `social`). Mit Link erscheint das jeweilige Zeichen automatisch. |
+| Links zu Instagram, TikTok, LinkedIn (genaue Profiladressen) | Footer | Der Bereich „Social Media“ ist ausgeblendet, solange kein Link eingetragen ist (`src/data/firma.ts` → `social`). Mit Link erscheint das jeweilige Zeichen automatisch, in den offiziellen Markenfarben. |
+| Original-Logos der Geschäftspartner (Auftraggeber) und Zulieferer | Startseite (Laufband, „Unsere Zulieferer“), Gewerbe, Partner | Dateien nach `src/assets/firmenlogos/` legen, Dateinamen siehe README dort. Erscheinen dann automatisch klein neben dem Namen; ohne Datei steht nur der Name. Nur Originaldateien bzw. freigegebene Logos. |
+| Logos „E-Handwerk – Elektro · Energie · Digital“, „Handwerkskammer Berlin“, „Das Handwerk – Die Wirtschaftsmacht von nebenan“ | noch nicht eingebaut | Saubere Original-Logodateien (SVG/PNG) fehlen; das Referenzbild (E-Mail-Signatur) ist nicht als Grafik geeignet. Außerdem bestätigen, unter welcher Bezeichnung sie gezeigt werden dürfen (keine Mitgliedschaft o. Ä. ohne Bestätigung). |
 | Erreichbarkeit / Bürozeiten | Kontakt | `src/data/firma.ts` → `oeffnungszeiten` |
 
 ## 2. Inhalte, die TPM liefern oder bestätigen muss

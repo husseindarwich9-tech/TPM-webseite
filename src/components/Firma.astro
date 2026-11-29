@@ -1,0 +1,30 @@
+---
+// Firmenname mit Original-Logo davor, falls es vorliegt (src/data/firmenlogos.ts). Ohne Logo nur der Name.
+import { firmenlogo } from '../data/firmenlogos';
+interface Props {
+  name: string;
+  class?: string;
+}
+const { name, class: klasse } = Astro.props;
+const logo = firmenlogo(name);
+---
+<span class:list={['firma', klasse]}>
+  {logo && <img class="firma__logo" src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" />}
+  <span class="firma__name">{name}</span>
+</span>
+
+<style>
+  .firma {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  /* klein und optisch gleich groß: gleiche Höhe, sehr breite Logos werden begrenzt, nie verzerrt */
+  .firma__logo {
+    flex: none;
+    width: auto;
+    height: 1.25em;
+    max-width: 3.5em;
+    object-fit: contain;
+  }
+</style>

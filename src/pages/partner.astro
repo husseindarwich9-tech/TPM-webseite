@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Split from '../components/Split.astro';
 import Icon from '../components/Icon.astro';
+import Firma from '../components/Firma.astro';
 import { firma } from '../data/firma';
 import { breadcrumbSchema } from '../data/seo';
 
@@ -36,7 +37,7 @@ const mitglied = [
         {firma.auftraggeber.map((n, i) => (
           <li>
             <span class="mono">{String(i + 1).padStart(2, '0')}</span>
-            <span class="wall__name">{n}</span>
+            <Firma name={n} class="wall__name" />
           </li>
         ))}
       </ul>
@@ -54,7 +55,7 @@ const mitglied = [
         {firma.zulieferer.map((n, i) => (
           <li>
             <span class="mono">{String(i + 1).padStart(2, '0')}</span>
-            <span class="wall__name">{n}</span>
+            <Firma name={n} class="wall__name" />
           </li>
         ))}
       </ul>

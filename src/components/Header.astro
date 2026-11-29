@@ -136,7 +136,7 @@ const aktiv = (href: string) => pfad === href || (href !== '/' && pfad.startsWit
     inset: 0;
     z-index: -1;
     opacity: 0;
-    background: rgba(10, 22, 38, 0.86);
+    background: rgba(56, 62, 66, 0.86);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
     backdrop-filter: blur(14px) saturate(140%);
     box-shadow: 0 1px 0 var(--line-light);
@@ -234,7 +234,7 @@ const aktiv = (href: string) => pfad === href || (href !== '/' && pfad.startsWit
     left: 0;
     right: 0;
     top: var(--header-h);
-    background: var(--ink-2);
+    background: var(--grund-2);
     border-top: 1px solid var(--line-light);
     box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.6);
     visibility: hidden;
@@ -395,7 +395,7 @@ const aktiv = (href: string) => pfad === href || (href !== '/' && pfad.startsWit
     position: fixed;
     inset: 0;
     z-index: 1;
-    background: var(--ink);
+    background: var(--grund);
     padding-top: var(--header-h);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -472,7 +472,8 @@ const aktiv = (href: string) => pfad === href || (href !== '/' && pfad.startsWit
       font-size: 1.08rem;
     }
     .brand :global(.logo__sub) {
-      font-size: 0.42rem;
+      /* gleiches Größenverhältnis wie im großen Logo, damit die Zeile weiter bündig mit dem „H“ endet */
+      font-size: calc(1.08rem * 0.47 / 1.22);
     }
   }
   @media (min-width: 900px) {

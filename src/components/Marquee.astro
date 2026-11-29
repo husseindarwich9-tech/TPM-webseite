@@ -1,5 +1,6 @@
 ---
-// Laufband mit Namen (reiner Text, keine fremden Logos).
+// Laufband mit Namen; Original-Logos erscheinen davor, sobald sie vorliegen (src/data/firmenlogos.ts).
+import Firma from './Firma.astro';
 interface Props {
   items: string[];
   reverse?: boolean;
@@ -17,7 +18,7 @@ const { items, reverse = false, speed = 45, variant = 'large' } = Astro.props;
       <div class="marquee__set">
         {items.map((n, i) => (
           <>
-            <span class:list={['marquee__item', { 'marquee__item--outline': i % 2 === 1 }]}>{n}</span>
+            <span class:list={['marquee__item', { 'marquee__item--outline': i % 2 === 1 }]}><Firma name={n} /></span>
             <svg class="marquee__sep" viewBox="0 0 600 495"><polygon points="372,7 354,120 0,490" /><polygon points="372,7 600,490 354,120" /></svg>
           </>
         ))}

@@ -39,7 +39,8 @@ const crumbs = [{ href: path, label: title }];
     max-width: 70ch;
   }
   .legal__body :global(h2) {
-    font-size: 1.45rem;
+    /* auf schmalen Bildschirmen etwas kleiner, damit lange Wörter („Berufshaftpflichtversicherung“) ganz bleiben */
+    font-size: min(1.45rem, 5.8vw);
     font-weight: 720;
     font-stretch: 110%;
     letter-spacing: -0.015em;

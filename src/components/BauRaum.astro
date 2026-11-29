@@ -278,8 +278,20 @@ const weg = (...vs: V[]) => JSON.stringify(vs.map((v) => P(v).map(r1)));
 const rollerWeg = weg([XB + 0.1, 0.6, 4.6], [XB + 0.1, 7.6, 4.6]);
 const rollerWeg2 = weg([0.6, 0.1, 4.6], [9.4, 0.1, 4.6]);
 const kellenWeg = weg([0.5, 0.1, 3.2], [9.5, 0.1, 3.2]);
-const [wx, wy] = P([7.25, 0.5, 2.3]);
 const [bx, by] = [236, -160];
+
+/* ── Kleinreparaturen: Handwerker schlägt den Nagel des schiefen Bildes nach (nur auf dieser Leistungsseite) ── */
+const figur = focus === 'kleinreparaturen';
+const [fx, fy] = P([1.0, 4.4, 0]); // Standpunkt vor der Wand, links neben dem Bild
+const [nx, ny] = P([XB + 0.05, 2.4, 4.05]); // Nagel über dem Bild
+const schulter: [number, number] = [fx + 8, fy - 104];
+const lang = Math.hypot(nx - schulter[0], ny - schulter[1]);
+const d: [number, number] = [(nx - schulter[0]) / lang, (ny - schulter[1]) / lang]; // Richtung Schulter → Nagel
+const quer: [number, number] = [-d[1], d[0]];
+const pkt = (t: number, q = 0): string => `${r1(schulter[0] + d[0] * t + quer[0] * q)} ${r1(schulter[1] + d[1] * t + quer[1] * q)}`;
+const hand = lang - 19; // Hand greift den Stiel, der Hammerkopf trifft den Nagel
+// Ruhestellung: Arm hängt nach unten (Drehung um die Schulter, im Uhrzeigersinn)
+const armRuhe = r1(90 - (Math.atan2(d[1], d[0]) * 180) / Math.PI - 15);
 ---
 <svg
   class:list={['raum', klasse]}
@@ -295,7 +307,7 @@ const [bx, by] = [236, -160];
       <stop offset="1" stop-color="#cfe1f0" />
     </linearGradient>
     <pattern id={`hatch-${uid}`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="5" height="5" fill="#16273e" />
+      <rect width="5" height="5" fill="#495056" /><!-- Schnittfläche: etwas heller als der dunkle Grund (--grund-2) -->
       <line x1="0" y1="0" x2="0" y2="5" stroke="#6faad6" stroke-width="1" opacity="0.55" />
     </pattern>
     <radialGradient id={`glow-${uid}`}>
@@ -350,12 +362,29 @@ const [bx, by] = [236, -160];
       <path d="M0 -2 V-9" stroke="#0a1626" stroke-width="1.6" />
       <rect x="-9" y="-16" width="18" height="7" rx="3.5" fill="#1a63b0" />
     </g>
-    <!-- Schraubenschlüssel -->
-    <g class="sprite wrench" transform={`translate(${r1(wx)} ${r1(wy)})`} data-ox={r1(wx)} data-oy={r1(wy)}>
-      <g class="wrench__rot">
-        <path d="M-3 2 L-26 16 A3 3 0 0 1 -29 11 L-6 -3 A9 9 0 1 1 -3 2 Z M2 -9 L7 -4" fill="#9aa6b2" stroke="#0a1626" stroke-width="1.2" stroke-linejoin="round" />
+    {/* Handwerker mit Hammer (Kleinreparaturen). Ohne Animation: Arm erhoben am Nagel. */}
+    {figur && (
+      <g class="figur" data-ox={pkt(0).split(' ')[0]} data-oy={pkt(0).split(' ')[1]} data-ruhe={armRuhe}>
+        <ellipse cx={r1(fx)} cy={r1(fy)} rx="17" ry="5" fill="#0a1626" opacity="0.22" />
+        <g transform={`translate(${r1(fx)} ${r1(fy)})`}>
+          <path d="M-6 -64 L-8 -4 M7 -64 L9 -4" stroke="#1d2c42" stroke-width="9" stroke-linecap="round" fill="none" />
+          <path d="M-14 -2 h12 M3 -2 h13" stroke="#0a1626" stroke-width="5" stroke-linecap="round" />
+          <path d="M-7 -104 L-10 -70" stroke="#134c88" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="-10.5" cy="-67" r="3.6" fill="#e3c3a2" stroke="#0a1626" stroke-width="1" />
+          <path d="M-13 -60 V-100 Q-13 -109 -4 -109 H6 Q15 -109 15 -100 V-60 Z" fill="#1a63b0" stroke="#0a1626" stroke-width="1.2" stroke-linejoin="round" />
+          <path d="M-13 -72 H15" stroke="#0a1626" stroke-width="1" opacity="0.5" />
+          <circle cx="2" cy="-120" r="10" fill="#e3c3a2" stroke="#0a1626" stroke-width="1.2" />
+          <path d="M-9 -122 A11 11 0 0 1 13 -122 Z" fill="#f3f1ec" stroke="#0a1626" stroke-width="1.2" stroke-linejoin="round" />
+          <path d="M-10 -122 H16" stroke="#0a1626" stroke-width="1.6" stroke-linecap="round" />
+        </g>
+        <g class="figur__arm">
+          <path d={`M${pkt(0)} L${pkt(hand)}`} stroke="#134c88" stroke-width="7" stroke-linecap="round" fill="none" />
+          <path d={`M${pkt(hand - 3)} L${pkt(lang - 3)}`} stroke="#a87b52" stroke-width="3.2" stroke-linecap="round" fill="none" />
+          <circle cx={pkt(hand).split(' ')[0]} cy={pkt(hand).split(' ')[1]} r="3.8" fill="#e3c3a2" stroke="#0a1626" stroke-width="1" />
+          <path d={`M${pkt(lang - 6.5, -7)} L${pkt(lang - 6.5, 7)} L${pkt(lang - 0.5, 7)} L${pkt(lang - 0.5, -7)} Z`} fill="#9aa6b2" stroke="#0a1626" stroke-width="1.2" stroke-linejoin="round" />
+        </g>
       </g>
-    </g>
+    )}
     <!-- Übergabe-Stempel -->
     <g class="st s-kleinreparaturen badge" transform={`translate(${r1(bx)} ${r1(by)})`}>
       <circle r="30" fill="#1a63b0" />

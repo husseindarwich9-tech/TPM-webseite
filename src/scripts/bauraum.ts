@@ -49,11 +49,11 @@ function weg(el: Element, attr = 'data-weg'): [number, number][] {
 function stufe(svg: SVGSVGElement, s: Stufe): gsap.core.Timeline {
   const q = (sel: string) => [...svg.querySelectorAll(`.s-${s}${sel}`)];
   // Transform-Werte der beteiligten Teile gebündelt lesen, bevor geschrieben wird (vermeidet Layout-Thrashing)
-  svg.querySelectorAll(`.s-${s}, .sprite, .wrench__rot`).forEach((el) => gsap.getProperty(el, 'x'));
+  svg.querySelectorAll(`.s-${s}, .sprite, .figur__arm`).forEach((el) => gsap.getProperty(el, 'x'));
   const tl = gsap.timeline();
   const roller = svg.querySelector('.roller');
   const kelle = svg.querySelector('.trowel');
-  const wrench = svg.querySelector('.wrench');
+  const figur = svg.querySelector('.figur');
 
   switch (s) {
     case 'entruempelung': {
@@ -173,18 +173,21 @@ function stufe(svg: SVGSVGElement, s: Stufe): gsap.core.Timeline {
       break;
     }
     case 'kleinreparaturen': {
+      // Handwerker hebt den Hammer, schlägt den Nagel dreimal nach, das Bild schwingt gerade, Arm wieder runter
+      const arm = figur?.querySelector('.figur__arm');
+      const nachNagel = arm ? 0.6 : 0.05;
+      if (figur && arm) {
+        const o = `${figur.getAttribute('data-ox')} ${figur.getAttribute('data-oy')}`;
+        const ruhe = Number(figur.getAttribute('data-ruhe'));
+        tl.fromTo(arm, { rotation: ruhe, svgOrigin: o }, { rotation: -14, svgOrigin: o, duration: 0.18, ease: 'power2.out' }, 0)
+          .to(arm, { rotation: 0, svgOrigin: o, duration: 0.07, ease: 'power2.in', yoyo: true, repeat: 5 }, 0.2)
+          .to(arm, { rotation: ruhe, svgOrigin: o, duration: 0.2, ease: 'power2.inOut' }, 0.78);
+      }
       const bild = svg.querySelector('.picture');
       if (bild) {
         const cx = Number(bild.getAttribute('data-cx'));
         const cy = Number(bild.getAttribute('data-cy'));
-        tl.fromTo(bild, { rotation: -9, svgOrigin: `${cx} ${cy}` }, { rotation: 0, svgOrigin: `${cx} ${cy}`, duration: 0.45, ease: 'elastic.out(1, 0.5)' }, 0.05);
-      }
-      if (wrench) {
-        const rot = wrench.querySelector('.wrench__rot');
-        const o = `${wrench.getAttribute('data-ox')} ${wrench.getAttribute('data-oy')}`;
-        tl.fromTo(wrench, { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0.35)
-          .fromTo(rot, { rotation: -35, svgOrigin: o }, { rotation: 20, svgOrigin: o, duration: 0.3, ease: 'power2.inOut', yoyo: true, repeat: 1 }, 0.35)
-          .to(wrench, { opacity: 0, duration: 0.08 }, 0.95);
+        tl.fromTo(bild, { rotation: -9, svgOrigin: `${cx} ${cy}` }, { rotation: 0, svgOrigin: `${cx} ${cy}`, duration: 0.45, ease: 'elastic.out(1, 0.5)' }, nachNagel);
       }
       tl.fromTo(q('.badge'), { opacity: 0, scale: 0.4, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2.5)' }, 0.65);
       break;

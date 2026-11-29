@@ -6,7 +6,7 @@ import TradeDrawing from '../../components/TradeDrawing.astro';
 import Split from '../../components/Split.astro';
 import Icon from '../../components/Icon.astro';
 import { Picture } from 'astro:assets';
-import { leistungen, leistungBySlug, phasen, titelUmbruch, type Leistung } from '../../data/leistungen';
+import { leistungen, leistungBySlug, phasen, type Leistung } from '../../data/leistungen';
 import { findeDatei, leistungsFotoDatei } from '../../data/bilder';
 import { breadcrumbSchema } from '../../data/seo';
 import { firma } from '../../data/firma';
@@ -45,7 +45,7 @@ const schema = [
   <PageHero
     blatt={`02.${l.nr}`}
     kicker={`Leistung · Phase: ${phase.titel}`}
-    title={`${titelUmbruch(l.titel)}|in *Berlin.*`}
+    title={`${l.titel}|in *Berlin.*`}
     lead={l.kurz}
     crumbs={crumbs}
     size="h1"
@@ -101,7 +101,7 @@ const schema = [
         </article>
         <article class="use">
           <span class="use__axis mono" aria-hidden="true">B</span>
-          <h3 class="h3">Für Gewerbe &amp; Haus­verwaltungen</h3>
+          <h3 class="h3">Für Gewerbe &amp; Hausverwaltungen</h3>
           <p class="muted">{l.gewerbe}</p>
           <a href={`/anfrage/?kunde=gewerbe&leistung=${l.slug}`} class="arrow-link">Als Gewerbekunde anfragen <Icon name="arrow" /></a>
         </article>
@@ -136,12 +136,12 @@ const schema = [
   <nav class="pager wrap" aria-label="Weitere Leistungen">
     <a href={`/leistungen/${prev.slug}/`} class="pager__link">
       <span class="mono">Vorherige Leistung</span>
-      <span class="pager__title"><Icon name="arrow-left" /> {titelUmbruch(prev.titel)}</span>
+      <span class="pager__title"><Icon name="arrow-left" /> {prev.titel}</span>
     </a>
     <a href="/leistungen/" class="pager__all mono">Alle Leistungen</a>
     <a href={`/leistungen/${next.slug}/`} class="pager__link pager__link--next">
       <span class="mono">Nächste Leistung</span>
-      <span class="pager__title">{titelUmbruch(next.titel)} <Icon name="arrow" /></span>
+      <span class="pager__title">{next.titel} <Icon name="arrow" /></span>
     </a>
   </nav>
 </Base>
@@ -276,7 +276,7 @@ const schema = [
     border: 1px solid var(--line-light-strong);
     color: var(--paper);
     --trade-sw: 3.2;
-    --trade-bg: var(--ink);
+    --trade-bg: var(--grund);
   }
   .rel__nr {
     display: none;
@@ -359,8 +359,8 @@ const schema = [
   .pager__all {
     display: none;
   }
-  /* Sehr schmale Bildschirme: vorherige und nächste Leistung untereinander, damit nichts überläuft */
-  @media (max-width: 400px) {
+  /* Schmale Bildschirme: vorherige und nächste Leistung untereinander, damit lange Namen ganz bleiben */
+  @media (max-width: 479px) {
     .pager {
       grid-template-columns: 1fr;
     }

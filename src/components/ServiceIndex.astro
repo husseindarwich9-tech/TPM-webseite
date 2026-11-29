@@ -2,7 +2,7 @@
 // Leistungsverzeichnis: nummerierte Zeilen, auf dem Desktop folgt eine Werkzeichnung der Maus.
 import TradeDrawing from './TradeDrawing.astro';
 import Icon from './Icon.astro';
-import { leistungen, phasen, titelUmbruch, type Leistung } from '../data/leistungen';
+import { leistungen, phasen, type Leistung } from '../data/leistungen';
 
 interface Props {
   grouped?: boolean;
@@ -35,7 +35,7 @@ const gruppen: { titel?: string; text?: string; nr?: string; items: Leistung[] }
               <span class="row__icon" aria-hidden="true">
                 <TradeDrawing slug={l.slug} animate={false} />
               </span>
-              <span class="row__title">{titelUmbruch(l.titel)}</span>
+              <span class="row__title">{l.titel}</span>
               <span class="row__kurz">{l.kurz}</span>
               <span class="row__arrow" aria-hidden="true">
                 <Icon name="arrow" />
@@ -90,7 +90,7 @@ const gruppen: { titel?: string; text?: string; nr?: string; items: Leistung[] }
     position: absolute;
     inset: 0 calc(var(--gutter) * -1);
     z-index: -1;
-    background: var(--ink);
+    background: var(--grund);
     transform: scaleY(0);
     transform-origin: bottom;
     transition: transform 0.55s var(--ease);
@@ -145,6 +145,28 @@ const gruppen: { titel?: string; text?: string; nr?: string; items: Leistung[] }
   }
   .row:focus-visible {
     outline-offset: -2px;
+  }
+
+  /* Schmale Bildschirme: Titel in eigener Zeile über die volle Breite, damit lange Wörter ganz bleiben */
+  @media (max-width: 559px) {
+    .row {
+      grid-template-areas:
+        'nr icon . arrow'
+        'titel titel titel titel';
+      row-gap: 0.7rem;
+    }
+    .row__nr {
+      grid-area: nr;
+    }
+    .row__icon {
+      grid-area: icon;
+    }
+    .row__title {
+      grid-area: titel;
+    }
+    .row__arrow {
+      grid-area: arrow;
+    }
   }
 
   @media (hover: hover) {
@@ -202,7 +224,8 @@ const gruppen: { titel?: string; text?: string; nr?: string; items: Leistung[] }
       grid-template-columns: 3.5rem minmax(0, 1.2fr) minmax(0, 1fr) auto;
     }
     .index--grouped .row__title {
-      font-size: clamp(1.4rem, 2.4vw, 2.4rem);
+      /* zwischen 900 und ca. 1300px kleiner, damit „Fliesenlegearbeiten“ ganz in die Spalte passt; ab 1440px wie bisher */
+      font-size: clamp(1.1rem, min(2.4vw, 3.3vw - 0.75rem), 2.4rem);
     }
   }
 

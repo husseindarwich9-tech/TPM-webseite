@@ -5,19 +5,30 @@ import LogoLoop from '../../react-bits/LogoLoop';
 
 interface Props {
   namen: readonly string[];
+  /** Original-Logos je Name (nur vorhandene Dateien, siehe src/data/firmenlogos.ts) */
+  logos?: Record<string, string>;
 }
 
-export default function AuftraggeberLoop({ namen }: Props) {
+export default function AuftraggeberLoop({ namen, logos = {} }: Props) {
   return (
     <LogoLoop
-      logos={namen.map((n) => ({ node: <span className="client-name">{n}</span>, title: n, ariaLabel: n }))}
+      logos={namen.map((n) => ({
+        node: (
+          <span className="client-name">
+            {logos[n] && <img className="client-logo" src={logos[n]} alt="" decoding="async" />}
+            {n}
+          </span>
+        ),
+        title: n,
+        ariaLabel: n,
+      }))}
       speed={72}
       direction="left"
       logoHeight={34}
       gap={56}
       hoverSpeed={24}
       fadeOut
-      fadeOutColor="#0a1626"
+      fadeOutColor="#383e42"
       ariaLabel="Auftraggeber als Laufband"
     />
   );

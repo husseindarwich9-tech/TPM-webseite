@@ -22,7 +22,10 @@ const mailAusbildung = `${firma.emailHref}?subject=${encodeURIComponent('Bewerbu
     blatt="06"
     kicker="Karriere & Ausbildung"
     title="Bauen Sie|mit *uns.*"
-    lead="Wir sind ein Team aus Fachkräften, Bauleitern und Projektmanagern. Wenn Sie mit Leidenschaft bauen und Verantwortung übernehmen möchten, sprechen Sie uns an."
+    lead={[
+      'Wir sind ein Team aus Fachkräften, Bauleitern und Projektmanagern. Wenn Sie mit Leidenschaft bauen und Verantwortung übernehmen möchten.',
+      'Sprechen Sie uns an.',
+    ]}
     crumbs={crumbs}
   >
     <div class="hero-ctas" data-reveal>
@@ -56,7 +59,7 @@ const mailAusbildung = `${firma.emailHref}?subject=${encodeURIComponent('Bewerbu
         <Split as="h2" class="h2" text="Ihr Einstieg ins|*Elektrohandwerk.*" />
         <p class="muted ausb__lead" data-reveal>
           Wir bilden im Elektrohandwerk aus. Ihre Ausbildung begleitet unser Elektromeister, direkt auf unseren
-          Baustellen in Berlin.
+          Baustellen in Berlin und Brandenburg.
         </p>
       </div>
       <article class="beruf" data-reveal>
@@ -67,7 +70,7 @@ const mailAusbildung = `${firma.emailHref}?subject=${encodeURIComponent('Bewerbu
         <dl class="beruf__fakten">
           <div><dt>Dauer</dt><dd>3,5 Jahre (Regelausbildungszeit)</dd></div>
           <div><dt>Ausbilder</dt><dd>Elektromeister im Betrieb</dd></div>
-          <div><dt>Einsatzort</dt><dd>Baustellen in Berlin</dd></div>
+          <div><dt>Einsatzort</dt><dd>Baustellen in Berlin und Brandenburg</dd></div>
           <div><dt>Beginn</dt><dd><span class="placeholder-text">[PLATZHALTER: Ausbildungsbeginn]</span></dd></div>
         </dl>
         <a href={mailAusbildung} class="btn">Für die Ausbildung bewerben <Icon name="arrow" /></a>
@@ -80,7 +83,7 @@ const mailAusbildung = `${firma.emailHref}?subject=${encodeURIComponent('Bewerbu
       <Bild slot="karriere" ratio="4 / 3" />
       <div class="why__text">
         <p class="label">Was Sie erwartet</p>
-        <Split as="h2" class="h2" text="Ein Team,|das *zusammen­arbeitet.*" />
+        <Split as="h2" class="h2" text="Ein Team,|das *zusammenarbeitet.*" />
         <ul role="list" class="points" data-reveal>
           <li>Arbeit in einem Team, in dem alle Gewerke zusammenkommen</li>
           <li>Projekte für Privatkunden, Gewerbe und Hausverwaltungen in Berlin</li>
@@ -135,7 +138,7 @@ const mailAusbildung = `${firma.emailHref}?subject=${encodeURIComponent('Bewerbu
     gap: 0.6rem;
     justify-items: start;
     padding: clamp(1.5rem, 3.5vw, 2.75rem);
-    background: var(--ink-2);
+    background: var(--grund-2);
     border: 1px solid var(--line-light-strong);
   }
   .beruf__icon {

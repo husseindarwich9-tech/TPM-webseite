@@ -7,6 +7,8 @@ import RotatingText from '../react-bits/RotatingText';
 import Magnet from '../react-bits/Magnet';
 import PlanRaster from '../components/PlanRaster.astro';
 import GewerkeGrid from '../components/GewerkeGrid.astro';
+import Firma from '../components/Firma.astro';
+import { firmenlogo } from '../data/firmenlogos';
 import SpotlightCard from '../react-bits/SpotlightCard';
 import AuftraggeberLoop from '../components/react/AuftraggeberLoop';
 import { leistungen } from '../data/leistungen';
@@ -18,7 +20,7 @@ import { bild } from '../data/bilder';
 const foto = bild('startfoto');
 // Farben der Lichtschein-Karten (CSS-Variablen der React-Bits-Komponente)
 const kartenStil = {
-  '--spotlight-card-surface': '#0f2036',
+  '--spotlight-card-surface': 'var(--grund-2)',
   '--spotlight-card-border': 'rgba(243, 241, 236, 0.14)',
 } as Record<string, string>;
 const gewerke = leistungen.map((l) => l.titel.replace(', ', ' · '));
@@ -121,12 +123,16 @@ const ablauf = [
       <h2 id="clients-title" class="label">Auftraggeber (Auswahl)</h2>
     </div>
     <div class="clients__loop">
-      <AuftraggeberLoop client:visible namen={firma.auftraggeber} />
+      <AuftraggeberLoop
+        client:visible
+        namen={firma.auftraggeber}
+        logos={Object.fromEntries(firma.auftraggeber.flatMap((n) => (firmenlogo(n) ? [[n, firmenlogo(n)!.src]] : [])))}
+      />
     </div>
     <noscript>
       <div class="wrap">
         <ul role="list" class="clients__list">
-          {firma.auftraggeber.map((n) => <li>{n}</li>)}
+          {firma.auftraggeber.map((n) => <li><Firma name={n} /></li>)}
         </ul>
       </div>
     </noscript>
@@ -186,6 +192,16 @@ const ablauf = [
     </div>
   </section>
 
+  <!-- ═════════ ZULIEFERER ═════════ -->
+  <section class="suppliers" aria-labelledby="suppliers-title">
+    <div class="wrap">
+      <h2 id="suppliers-title" class="label suppliers__title">Unsere Zulieferer</h2>
+      <ul role="list" class="suppliers__list">
+        {firma.zulieferer.map((n) => <li><Firma name={n} /></li>)}
+      </ul>
+    </div>
+  </section>
+
   <!-- ═════════ ZIELGRUPPEN ═════════ -->
   <section class="section audiences on-ink" aria-labelledby="aud-title">
     <div class="wrap">
@@ -229,7 +245,7 @@ const ablauf = [
           <article>
             <div class="aud__axis" aria-hidden="true">B</div>
             <TradeDrawing slug="trockenbau" class="aud__drawing" />
-            <h3 class="h3">Gewerbe &amp; Haus­verwaltungen</h3>
+            <h3 class="h3">Gewerbe &amp; Hausverwaltungen</h3>
             <p class="muted">
               Sie betreuen Bestandsobjekte, bauen Gewerbeflächen aus oder brauchen einen verlässlichen Partner für
               laufende Instandhaltung. Bauleiter und Projektmanager steuern die Arbeiten und halten Sie auf dem
@@ -324,7 +340,7 @@ const ablauf = [
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(ellipse 55% 55% at 22% 48%, rgba(10, 22, 38, 0.85), rgba(10, 22, 38, 0) 75%);
+    background: radial-gradient(ellipse 55% 55% at 22% 48%, rgba(56, 62, 66, 0.85), rgba(56, 62, 66, 0) 75%);
   }
   .hero__inner {
     /* Oben ausgerichtet statt zentriert: Ändert sich unten etwas (z. B. Schriftwechsel), springt der Text nicht */
@@ -462,6 +478,31 @@ const ablauf = [
   .clients__loop {
     color: rgba(243, 241, 236, 0.9);
   }
+  .clients__loop :global(.client-logo) {
+    height: 1.1em;
+    width: auto;
+    max-width: 3.5em;
+    margin-right: 0.5em;
+    vertical-align: -0.2em;
+    object-fit: contain;
+  }
+  /* Zulieferer: gleiche Darstellung wie die Auftraggeber (Name, Logo davor), auf hellem Grund */
+  .suppliers {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--line);
+  }
+  .suppliers__title {
+    margin: 0 0 1.5rem;
+  }
+  .suppliers__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 2.25rem;
+    margin: 0;
+    font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+    font-weight: 620;
+    font-stretch: 108%;
+  }
   .clients__loop :global(.client-name) {
     font-size: clamp(1.15rem, 2vw, 1.6rem);
     font-weight: 650;
@@ -597,7 +638,7 @@ const ablauf = [
   .aud__drawing {
     width: 7rem;
     color: var(--paper);
-    --trade-bg: var(--ink-2);
+    --trade-bg: var(--grund-2);
     --trade-sw: 1.6;
     margin-bottom: 0.5rem;
   }
@@ -730,12 +771,20 @@ const ablauf = [
       0 -10px 30px -18px rgba(10, 22, 38, 0.35),
       0 24px 40px -28px rgba(10, 22, 38, 0.45);
   }
+  /* Schmale Handys: Nummer über dem Text, damit lange Wörter („Anfrage-Assistenten“) die volle Breite haben */
+  @media (max-width: 459px) {
+    .process__stack .ablauf-card {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      gap: 0.75rem;
+    }
+  }
   .process__stack .ablauf-card--a {
     background: #fff;
     color: var(--ink);
   }
   .process__stack .ablauf-card--b {
-    background: var(--ink);
+    background: var(--grund);
     color: var(--paper);
   }
   .process__stack .ablauf-card__nr {

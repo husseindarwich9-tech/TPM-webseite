@@ -7,7 +7,8 @@ interface Props {
   blatt: string;
   kicker: string;
   title: string;
-  lead?: string;
+  /** Einleitung; mehrere Einträge = eigene Absätze */
+  lead?: string | string[];
   crumbs?: Crumb[];
   /** kleinere Variante, z. B. für Rechtstexte */
   compact?: boolean;
@@ -38,7 +39,10 @@ const hasAside = Astro.slots.has('aside');
       )}
       <p class="plan-tag kicker" data-reveal="fade" style="--i:1"><b>Blatt {blatt}</b> · {kicker}</p>
       <Split as="h1" class:list={[compact ? 'h1 title title--compact' : size === 'h1' ? 'h1 title title--h1' : 'display title']} text={title} trigger="load" />
-      {lead && <p class="lead page-hero__lead" data-reveal style="--i:2">{lead}</p>}
+      {lead &&
+        [lead].flat().map((absatz, i) => (
+          <p class:list={['lead page-hero__lead', { 'page-hero__lead--folge': i > 0 }]} data-reveal style="--i:2">{absatz}</p>
+        ))}
       <slot />
     </div>
     {hasAside && (
@@ -57,7 +61,7 @@ const hasAside = Astro.slots.has('aside');
     padding-top: calc(var(--header-h) + clamp(3rem, 8vw, 7rem));
     padding-bottom: clamp(4rem, 9vw, 8rem);
     overflow: hidden;
-    background-color: var(--ink);
+    background-color: var(--grund);
   }
   /* Das Plan-Raster ersetzt das statische Raster */
   .page-hero--grid.raster {
@@ -71,7 +75,7 @@ const hasAside = Astro.slots.has('aside');
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(120% 90% at 15% 30%, transparent 30%, var(--ink) 85%);
+    background: radial-gradient(120% 90% at 15% 30%, transparent 30%, var(--grund) 85%);
     pointer-events: none;
   }
   .page-hero__inner {
@@ -122,6 +126,9 @@ const hasAside = Astro.slots.has('aside');
     margin-top: clamp(1.5rem, 3vw, 2.5rem);
     max-width: 44ch;
     color: rgba(243, 241, 236, 0.86);
+  }
+  .page-hero__lead--folge {
+    margin-top: 0.75em;
   }
   .axis {
     position: absolute;
