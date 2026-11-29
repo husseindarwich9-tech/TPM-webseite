@@ -478,12 +478,27 @@ const ablauf = [
   .clients__loop {
     color: rgba(243, 241, 236, 0.9);
   }
+  /* Logo neben dem Namen, auf heller Fläche (dunkler Grund), Originalfarben unverändert */
+  .clients__loop :global(.client-name) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    /* gleiche Höhe mit und ohne Logo, damit alle Namen auf einer Linie stehen */
+    min-height: 1.5em;
+  }
+  /* Laufband-Einträge mittig statt an der Grundlinie ausrichten (die Grundlinie eines Logos ist seine Unterkante) */
+  .clients__loop :global(.logoloop__content) {
+    vertical-align: middle;
+  }
   .clients__loop :global(.client-logo) {
+    flex: none;
+    box-sizing: content-box;
     height: 1.1em;
     width: auto;
     max-width: 3.5em;
-    margin-right: 0.5em;
-    vertical-align: -0.2em;
+    padding: 0.2em 0.3em;
+    background: #f3f1ec;
+    border-radius: 2px;
     object-fit: contain;
   }
   /* Zulieferer: gleiche Darstellung wie die Auftraggeber (Name, Logo davor), auf hellem Grund */

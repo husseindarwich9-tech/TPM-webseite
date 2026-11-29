@@ -27,4 +27,11 @@ const logo = firmenlogo(name);
     max-width: 3.5em;
     object-fit: contain;
   }
+  /* Auf dunklem Grund: Logo auf heller Fläche, damit es in seinen Originalfarben erkennbar bleibt */
+  :global(.on-ink) .firma__logo {
+    box-sizing: content-box;
+    padding: 0.2em 0.3em;
+    background: #f3f1ec;
+    border-radius: 2px;
+  }
 </style>
