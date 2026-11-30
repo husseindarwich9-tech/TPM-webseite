@@ -2,70 +2,124 @@
 import LegalPage from '../components/LegalPage.astro';
 import { firma } from '../data/firma';
 const ph = (t: string) => `[PLATZHALTER: ${t}]`;
+// Entwurf auf Grundlage der bisherigen Datenschutzerklärung (Stand 14.01.2026), abgeglichen mit dem Code des
+// Anfrage-Assistenten (src/components/AnfrageAssistent.astro, src/scripts/anfrage.ts). Dienstleister erst nennen,
+// wenn TPM den Einsatz im Produktionsbetrieb bestätigt hat.
 ---
 <LegalPage title="Datenschutz" description="Datenschutzerklärung der TPM Bau GmbH: welche Daten wir verarbeiten, wenn Sie unsere Website besuchen oder eine Anfrage stellen." path="/datenschutz/" blatt="R2">
   <h2>1. Verantwortlicher</h2>
   <p>
-    {firma.name}, {firma.adresse.strasse}, {firma.adresse.plz} {firma.adresse.ort}<br />
+    {firma.name}<br />
+    {firma.adresse.strasse}, {firma.adresse.plz} {firma.adresse.ort}, Deutschland<br />
     Vertreten durch den Geschäftsführer {firma.geschaeftsfuehrer}<br />
-    Telefon: {firma.telefon} · E-Mail: <a href={firma.emailHref}>{firma.email}</a>
+    E-Mail: <a href={firma.emailHref}>{firma.email}</a>
   </p>
-  <p>Datenschutzbeauftragter: <span class="placeholder-text">{ph('Name und Kontakt, falls ein Datenschutzbeauftragter benannt ist – sonst Abschnitt streichen')}</span></p>
+  <p>Datenschutzbeauftragter: <span class="placeholder-text">{ph('Name und Kontakt, falls ein Datenschutzbeauftragter benannt ist – sonst Absatz streichen')}</span></p>
 
-  <h2>2. Das Wichtigste in Kürze</h2>
-  <ul>
-    <li>Diese Website setzt keine Cookies und verwendet keine Analyse- oder Tracking-Dienste.</li>
-    <li>Schriften und Programmbibliotheken werden von unserem eigenen Server geladen, nicht von Drittanbietern.</li>
-    <li>Es ist keine Karte eines Drittanbieters eingebunden. Der Link zu OpenStreetMap öffnet erst nach Ihrem Klick eine externe Seite.</li>
-    <li>Daten aus dem Anfrage-Assistenten verwenden wir nur zur Bearbeitung Ihrer Anfrage.</li>
-  </ul>
-
-  <h2>3. Hosting und Server-Logdateien</h2>
+  <h2>2. Allgemeine Hinweise</h2>
   <p>
-    Die Website wird auf einem Server bei <span class="placeholder-text">{ph('Hosting-Anbieter, z. B. Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen')}</span>
-    betrieben. Beim Aufruf der Seiten verarbeitet der Server technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene
-    Seite, Browsertyp) in Logdateien. Das dient dem sicheren Betrieb der Website (Art. 6 Abs. 1 lit. f DSGVO).
-    Die Logdateien werden nach <span class="placeholder-text">{ph('Speicherdauer, z. B. 14 Tagen')}</span> gelöscht.
+    Wir nehmen den Schutz Ihrer personenbezogenen Daten ernst. Personenbezogene Daten sind alle Daten, mit denen Sie
+    persönlich identifiziert werden können. Wir verarbeiten sie nur im Rahmen der geltenden Datenschutzgesetze,
+    insbesondere der Datenschutz-Grundverordnung (DSGVO).
+  </p>
+
+  <h2>3. Hosting und Bereitstellung der Website</h2>
+  <p>
+    Unsere Website wird bei <span class="placeholder-text">{ph('Hosting-Anbieter der neuen Website mit Anschrift – IONOS nur nennen, wenn TPM dort weiter hostet')}</span>
+    betrieben. Zur technischen Bereitstellung und Sicherheit der Website verarbeitet der Anbieter in unserem Auftrag Daten, die
+    beim Aufruf der Seiten automatisch anfallen (Server-Logdateien):
+  </p>
+  <ul>
+    <li>IP-Adresse,</li>
+    <li>Datum und Uhrzeit des Zugriffs,</li>
+    <li>aufgerufene Seite oder Datei,</li>
+    <li>Referrer-URL (die zuvor besuchte Seite),</li>
+    <li>Browsertyp und -version sowie Betriebssystem,</li>
+    <li>Statuscode und übertragene Datenmenge.</li>
+  </ul>
+  <p>
+    <strong>Zweck:</strong> sicherer und stabiler Betrieb der Website, technische Administration, Fehleranalyse und IT-Sicherheit.<br />
+    <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der sicheren und zuverlässigen
+    Bereitstellung der Website).<br />
+    <strong>Speicherdauer:</strong> Die Logdateien werden nach <span class="placeholder-text">{ph('Frist, z. B. 14 Tagen')}</span>
+    gelöscht oder anonymisiert.<br />
     Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung <span class="placeholder-text">{ph('bitte bestätigen')}</span>.
   </p>
 
   <h2>4. Anfrage-Assistent</h2>
+  <p>Über den Anfrage-Assistenten können Sie uns Ihr Vorhaben schildern. Dabei verarbeiten wir folgende Angaben:</p>
+  <ul>
+    <li><strong>Projektdaten:</strong> ob Sie als Privat- oder Gewerbekunde anfragen, gewünschte Leistungen, Beschreibung des Vorhabens, Art des Objekts, Fläche (freiwillig), Postleitzahl und Ort des Objekts sowie die Dringlichkeit,</li>
+    <li><strong>Terminwünsche:</strong> möglicher Wunschtermin, bevorzugte Tageszeit und ob Sie zeitlich flexibel sind (alles freiwillig),</li>
+    <li><strong>Kontaktdaten:</strong> Name, bei Gewerbekunden der Firmenname, E-Mail-Adresse, Telefonnummer und Ihr bevorzugter Kontaktweg,</li>
+    <li><strong>Fotos (freiwillig):</strong> bis zu sechs Bilder. Sie werden bereits in Ihrem Browser verkleinert (höchstens 1600 Pixel Kantenlänge) und als neue JPEG-Datei gespeichert. Dabei werden in den Originaldateien eingebettete Zusatzinformationen, etwa Kameradaten oder Standortangaben, nicht übernommen,</li>
+    <li><strong>Technische Angaben zur Anfrage:</strong> Zeitpunkt des Absendens, die Seite, von der aus Sie die Anfrage senden, die Spracheinstellung Ihres Browsers und die Ausfülldauer.</li>
+  </ul>
   <p>
-    Wenn Sie den Anfrage-Assistenten nutzen, verarbeiten wir Ihre Angaben (z. B. Name, E-Mail-Adresse, Telefonnummer, Angaben zum
-    Vorhaben, PLZ und Ort des Objekts, Wunschtermin) sowie hochgeladene Fotos. Die Fotos werden bereits in Ihrem Browser verkleinert.
-    Rechtsgrundlage ist die Durchführung vorvertraglicher Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO) sowie Ihre Einwilligung
-    (Art. 6 Abs. 1 lit. a DSGVO), die Sie jederzeit widerrufen können.
+    <strong>Keine Speicherung im Browser:</strong> Ihre Eingaben werden nicht dauerhaft in Ihrem Browser gespeichert (keine Cookies,
+    kein lokaler Speicher). Sie bleiben nur erhalten, solange die Seite geöffnet ist; schließen oder verlassen Sie die Seite vor dem
+    Absenden, gehen sie verloren.
   </p>
   <p>
-    Die Daten werden verschlüsselt an <span class="placeholder-text">{ph('Empfänger der Anfrage, z. B. eigener n8n-Server oder Dienstleister mit Sitz')}</span>
-    übermittelt. Wir speichern sie, solange es für die Bearbeitung und eine mögliche Auftragsabwicklung nötig ist, und löschen sie
-    danach unter Beachtung gesetzlicher Aufbewahrungsfristen.
+    <strong>Spamschutz:</strong> Das Formular enthält ein für Menschen unsichtbares Feld und prüft die Ausfülldauer. Dafür werden keine
+    zusätzlichen personenbezogenen Daten erhoben und keine Dienste Dritter (etwa reCAPTCHA) eingesetzt.
   </p>
   <p>
-    Zum Schutz vor Spam enthält das Formular ein für Menschen unsichtbares Feld und eine Zeitprüfung. Dafür werden keine
-    zusätzlichen personenbezogenen Daten erhoben und keine Dienste Dritter (wie reCAPTCHA) eingesetzt.
+    <strong>Versand:</strong> Beim Absenden werden Ihre Angaben einschließlich der Fotos verschlüsselt (HTTPS) an
+    <span class="placeholder-text">{ph('Empfänger der Anfrage: Betreiber und Standort des Webhook-Servers – n8n oder andere Dienste erst nach bestätigtem Produktionsbetrieb nennen')}</span>
+    übertragen und von dort an <span class="placeholder-text">{ph('Weiterleitung, z. B. an das Postfach info@tpm-bau.de beim E-Mail-Dienst …')}</span>
+    weitergeleitet. Ist der Online-Versand nicht verfügbar, können Sie Ihre Anfrage über „Per E-Mail senden“ mit Ihrem eigenen
+    E-Mail-Programm verschicken; Fotos hängen Sie dann selbst an, und es gilt Abschnitt 5.
+  </p>
+  <p>
+    <strong>Zweck:</strong> Bearbeitung Ihrer Anfrage, Rückmeldung, gegebenenfalls Besichtigung, Angebotserstellung und
+    Terminabstimmung.<br />
+    <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen auf Ihre Anfrage) sowie Ihre Einwilligung
+    nach Art. 6 Abs. 1 lit. a DSGVO, die Sie vor dem Absenden erteilen und jederzeit mit Wirkung für die Zukunft widerrufen können.<br />
+    <strong>Speicherdauer:</strong> Wir speichern Ihre Angaben so lange, wie es zur Bearbeitung Ihrer Anfrage erforderlich ist
+    <span class="placeholder-text">{ph('konkrete Frist, z. B. Löschung nach … Monaten ohne Auftrag')}</span>. Danach werden sie gelöscht,
+    sofern keine gesetzlichen Aufbewahrungspflichten bestehen oder die weitere Speicherung zur Geltendmachung oder Abwehr von
+    Ansprüchen notwendig ist. Kommt ein Auftrag zustande, gelten die gesetzlichen Aufbewahrungsfristen.
   </p>
 
   <h2>5. Kontakt per E-Mail oder Telefon</h2>
   <p>
-    Wenn Sie uns per E-Mail oder Telefon kontaktieren, verarbeiten wir Ihre Angaben zur Bearbeitung Ihres Anliegens
-    (Art. 6 Abs. 1 lit. b bzw. f DSGVO).
+    Wenn Sie uns per E-Mail oder Telefon kontaktieren, verarbeiten wir Ihre Angaben, um Ihr Anliegen zu bearbeiten und uns bei Ihnen
+    zurückzumelden (Art. 6 Abs. 1 lit. b DSGVO bei einem konkreten Vorhaben oder Angebot, sonst Art. 6 Abs. 1 lit. f DSGVO).
+    E-Mails an uns werden bei <span class="placeholder-text">{ph('E-Mail-Dienst für info@tpm-bau.de – IONOS nur nennen, wenn TPM dort weiter das Postfach betreibt')}</span>
+    verarbeitet. Für die Speicherdauer gilt Abschnitt 4 entsprechend.
   </p>
 
-  <h2>6. Externe Links</h2>
+  <h2>6. Cookies und Tracking</h2>
   <p>
-    Unsere Seite enthält Links zu externen Angeboten (z. B. OpenStreetMap sowie unsere Profile in sozialen Netzwerken).
-    Erst wenn Sie einen solchen Link anklicken, werden Daten an den jeweiligen Anbieter übertragen. Es gelten dann dessen
-    Datenschutzbestimmungen.
+    Diese Website setzt keine Cookies und verwendet keine Analyse-, Tracking- oder Marketing-Dienste (etwa Google Analytics oder Meta
+    Pixel). Schriften und Programmbibliotheken werden von unserem eigenen Server geladen, nicht von Drittanbietern.
   </p>
 
-  <h2>7. Ihre Rechte</h2>
+  <h2>7. Empfänger und Auftragsverarbeitung</h2>
+  <p>Wir geben personenbezogene Daten grundsätzlich nicht an Dritte weiter, außer</p>
+  <ul>
+    <li>wenn dies zur Bearbeitung Ihrer Anfrage oder zur Erfüllung einer Leistung erforderlich ist,</li>
+    <li>wenn wir gesetzlich dazu verpflichtet sind,</li>
+    <li>oder wenn wir Dienstleister einsetzen, die Daten in unserem Auftrag verarbeiten (Hosting, Annahme der Anfragen, E-Mail).</li>
+  </ul>
+  <p>
+    Eingesetzte Auftragsverarbeiter: <span class="placeholder-text">{ph('Liste der Dienstleister mit Sitz, jeweils mit bestätigtem Vertrag zur Auftragsverarbeitung; Angabe zu Übermittlungen in Drittländer, falls zutreffend')}</span>
+  </p>
+
+  <h2>8. Externe Links</h2>
+  <p>
+    Unsere Seite enthält Links zu externen Angeboten, etwa zu OpenStreetMap und zu unserem Profil bei Instagram. Erst wenn Sie einen
+    solchen Link anklicken, werden Daten an den jeweiligen Anbieter übertragen. Dann gelten dessen Datenschutzbestimmungen.
+  </p>
+
+  <h2>9. Ihre Rechte</h2>
   <p>Sie haben das Recht auf</p>
   <ul>
     <li>Auskunft über Ihre gespeicherten Daten (Art. 15 DSGVO),</li>
     <li>Berichtigung (Art. 16 DSGVO) und Löschung (Art. 17 DSGVO),</li>
     <li>Einschränkung der Verarbeitung (Art. 18 DSGVO) und Datenübertragbarkeit (Art. 20 DSGVO),</li>
-    <li>Widerspruch gegen die Verarbeitung (Art. 21 DSGVO),</li>
+    <li>Widerspruch gegen die Verarbeitung, soweit sie auf Art. 6 Abs. 1 lit. f DSGVO beruht (Art. 21 DSGVO),</li>
     <li>Widerruf einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO).</li>
   </ul>
   <p>
@@ -73,6 +127,15 @@ const ph = (t: string) => `[PLATZHALTER: ${t}]`;
     Datenschutz und Informationsfreiheit.
   </p>
 
-  <h2>8. Stand</h2>
-  <p><span class="placeholder-text">{ph('Datum der letzten Prüfung')}</span></p>
+  <h2>10. SSL-/TLS-Verschlüsselung</h2>
+  <p>
+    Unsere Website nutzt SSL-/TLS-Verschlüsselung. Daten, die Sie an uns übermitteln, etwa über den Anfrage-Assistenten, sind dadurch
+    auf dem Übertragungsweg vor dem Zugriff Dritter geschützt.
+  </p>
+
+  <h2>11. Aktualität</h2>
+  <p>
+    Wir passen diese Datenschutzerklärung an, wenn sich unsere Website oder rechtliche Vorgaben ändern.
+    Stand: <span class="placeholder-text">{ph('Datum der Freigabe')}</span>
+  </p>
 </LegalPage>

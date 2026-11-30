@@ -41,11 +41,21 @@ Erfunden wurde nichts: Keine Zahlen, Projekte, Bewertungen, Zertifikate, Preise 
 
 ## 3. Rechtliches (vor dem Livegang fachkundig prüfen lassen)
 
-**Impressum** (`src/pages/impressum.astro`): Registergericht und HRB-Nummer, USt-IdNr., Eintragung in die Handwerksrolle (Gewerke), Berufsbezeichnung, Berufshaftpflicht (falls zutreffend), Verantwortlicher für den Inhalt, Angabe zur Verbraucherstreitbeilegung.
+**Impressum** (`src/pages/impressum.astro`): Firmenname, Anschrift, Geschäftsführer, Registergericht (Amtsgericht Charlottenburg), HRB 235870 B und E-Mail sind aus dem bisherigen Impressum übernommen. Von TPM zu bestätigen:
+- **Telefonnummer**: Das bisherige Impressum nennt 030 364 299 61, die übrige neue Website und die E-Mail-Signatur nennen +49 30 4699 8895. Welche Nummer gilt (im Impressum und auf der übrigen Seite)?
+- **USt-IdNr.**: steht in der E-Mail-Signatur, die Nummer liegt hier aber nicht vor. Bitte bestätigen und eintragen.
+- **Verbraucherschlichtung**: Der veraltete Absatz zur EU-Online-Streitbeilegungsplattform ist entfernt. Ob und welcher Hinweis nach § 36 VSBG nötig ist, klärt TPM (z. B. Zahl der Beschäftigten, Teilnahmebereitschaft); erst danach wird ein Absatz aufgenommen.
+- Eintragung in die Handwerksrolle (Gewerke), Berufsbezeichnung und Kammer, Berufshaftpflicht (falls zutreffend).
 
-**Datenschutz** (`src/pages/datenschutz.astro`): Datenschutzbeauftragter (falls benannt), Hosting-Anbieter und Auftragsverarbeitungsvertrag, Speicherdauer der Server-Logs, Empfänger der Anfragen (z. B. eigener n8n-Server), Stand der Erklärung.
+**Datenschutz** (`src/pages/datenschutz.astro`): Entwurf auf Grundlage der bisherigen Erklärung (Stand 14.01.2026), abgeglichen mit dem Code des Anfrage-Assistenten (Projekt- und Kontaktdaten, Terminwünsche, optionale Fotos, keine Speicherung im Browser, Versand per HTTPS). Es fehlen die betrieblichen Angaben:
+- **Hosting-Anbieter** der neuen Website (Name, Sitz). IONOS nur nennen, wenn TPM dort weiter hostet.
+- **Empfänger der Anfragen**: Betreiber und Standort des Webhook-Servers. Ein Dienst (z. B. n8n, Vercel) wird erst genannt, wenn der Produktionsbetrieb bestätigt ist.
+- **E-Mail-Dienst** für info@tpm-bau.de (IONOS nur, wenn das Postfach dort bleibt).
+- **Speicherfristen**: Server-Logdateien und Anfragen ohne Auftrag.
+- **Verträge zur Auftragsverarbeitung** mit allen genannten Dienstleistern; Übermittlung in Drittländer, falls zutreffend.
+- Datenschutzbeauftragter (falls benannt), Stand der Erklärung.
 
-**AGB** (`src/pages/agb.astro`): Der vollständige Text fehlt. Es gibt nur eine Gliederung als Orientierung.
+**AGB** (`src/pages/agb.astro`): Nur eine Gliederung, kein Vertragstext. Die alten Seiten enthalten keine AGB (der Link führte dort auf „#“). Verweise auf AGB: Link „AGB“ im Fußbereich jeder Seite (`src/components/Footer.astro`), die Seite `/agb/` selbst (in der Sitemap) und die Livegang-Prüfung (`scripts/check-livegang.mjs`, Pflichtseite). Entscheidung über diese Verweise, sobald TPM bestätigt, ob eigene AGB vorliegen.
 
 ## 4. Technik vor dem Livegang
 
