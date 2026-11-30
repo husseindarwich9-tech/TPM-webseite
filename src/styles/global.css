@@ -42,12 +42,11 @@
   --ink: #0a1626;
   --ink-2: #0f2036;
   --ink-3: #172d48;
-  /* Dunkler Grundton der Flächen: Tiefblau aus dem dunkelblauen Segment des TPM-Bildzeichens (#1b6dc1, public/logo.svg).
-     Farbton und Sättigung wie im Logo (210°, 75 %), Helligkeit für die große Fläche auf 17 % abgesenkt.
-     Dazu zwei hellere Ebenen für Karten und Paneele im gleichen Helligkeitsabstand wie zuvor */
-  --grund: #0b2b4c;
-  --grund-2: #0d355e;
-  --grund-3: #104275;
+  /* Dunkler Grundton der Flächen: das dunkelblaue Segment des TPM-Bildzeichens (#1b6dc1, public/logo.svg),
+     abgedunkelt auf 65 % (Farbton und Farbanteile wie im Logo). Ebenen für Karten und Paneele: 73 % und 85 % */
+  --grund: #12477d;
+  --grund-2: #14508d;
+  --grund-3: #175da4;
   --paper: #f3f1ec;
   --paper-2: #e9e6df;
   --paper-3: #d9d5cc;
@@ -246,8 +245,8 @@ a[href^='tel:']:not(.cbox):not(.cta__big) {
   --text: var(--paper);
   /* Kleine helle Schrift auf dem dunklen Grund minimal aufgehellt (gleicher Farbton), damit sie auch auf den
      helleren Karten mind. 4,5:1 Kontrast hat. Große Akzent-Überschriften behalten --sky-akzent. */
-  --sky: #90bedf;
-  --muted-light: #afb9c8;
+  --sky: #a1c8e4;
+  --muted-light: #bac3cf;
   --muted: var(--muted-light);
   --line: var(--line-light);
   --line-strong: var(--line-light-strong);
@@ -532,7 +531,8 @@ a[href^='tel:']:not(.cbox):not(.cta__big) {
 }
 .on-ink .placeholder-text {
   background: rgba(111, 170, 214, 0.12);
-  color: var(--sky-soft);
+  /* etwas heller als --sky-soft, damit die Markierung auf dem blauen Grund mind. 4,5:1 Kontrast hat */
+  color: #b8d6ee;
   border-color: rgba(111, 170, 214, 0.45);
 }
 

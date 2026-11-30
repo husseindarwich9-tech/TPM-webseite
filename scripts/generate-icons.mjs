@@ -28,7 +28,7 @@ const html = `<!doctype html><html><head><style>
 @font-face{font-family:M;src:url(${fontUrl('montserrat-500.woff2')})}
 @font-face{font-family:P;src:url(${fontUrl('plex-mono-400.woff2')})}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;background:#0b2b4c;color:#f3f1ec;font-family:A;position:relative;overflow:hidden;
+body{width:1200px;height:630px;background:#12477d;color:#f3f1ec;font-family:A;position:relative;overflow:hidden;
 background-image:linear-gradient(to right,rgba(243,241,236,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(243,241,236,.07) 1px,transparent 1px);background-size:90px 90px}
 .mark{position:absolute;right:90px;top:60px;width:250px;opacity:.95}
 .brand{position:absolute;left:72px;top:64px;display:flex;align-items:center;gap:16px;color:#f3f1ec}

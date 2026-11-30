@@ -33,7 +33,7 @@ In der Cloud-Umgebung ist Chromium unter `/opt/pw-browsers/chromium` vorinstalli
   bewegen sich per reinem CSS (`animation-timeline: view()`), nur Lage und Größe, nie die Sichtbarkeit.
 - Keine Worttrennung: `hyphens: none`, keine weichen Trennstellen; Wörter mit Bindestrich fasst der Build in
   `<span class="nw">` (astro.config.mjs). Passt ein Wort nicht, Schriftgröße/Layout anpassen statt trennen.
-- Dunkler Grundton der Flächen = Tiefblau aus dem dunkelblauen Logo-Segment #1b6dc1, abgedunkelt (`--grund` #0b2b4c,
+- Dunkler Grundton der Flächen = Tiefblau aus dem dunkelblauen Logo-Segment #1b6dc1, auf 65 % abgedunkelt (`--grund` #12477d,
   Ebenen `--grund-2/-3`). Nicht die graue Logo-Schrift #383e42 als Referenz nehmen. `--ink` bleibt
   Textfarbe und Schaltflächenfarbe.
 - Ausbildung nur Elektroniker/-in (nur im Elektrohandwerk ist ein Meister im Betrieb).

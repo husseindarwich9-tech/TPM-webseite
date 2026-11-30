@@ -340,7 +340,7 @@ const ablauf = [
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(ellipse 55% 55% at 22% 48%, rgba(11, 43, 76, 0.85), rgba(11, 43, 76, 0) 75%);
+    background: radial-gradient(ellipse 55% 55% at 22% 48%, rgba(18, 71, 125, 0.85), rgba(18, 71, 125, 0) 75%);
   }
   .hero__inner {
     /* Oben ausgerichtet statt zentriert: Ändert sich unten etwas (z. B. Schriftwechsel), springt der Text nicht */
@@ -833,6 +833,10 @@ const ablauf = [
     text-transform: uppercase;
     letter-spacing: 0.08em;
     opacity: 0.6;
+  }
+  /* Auf der dunklen (blauen) Karte etwas deckender, damit die kleine Schrift mind. 4,5:1 Kontrast hat */
+  .process__stack .ablauf-card--b .ablauf-card__of {
+    opacity: 0.67;
   }
 
   /* Ablauf-Bewegung beim Scrollen: reines CSS (scroll-driven animations), läuft im Grafikprozess neben dem Scrollen
