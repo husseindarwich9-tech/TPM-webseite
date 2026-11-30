@@ -50,7 +50,7 @@ Erfunden wurde nichts: Keine Zahlen, Projekte, Bewertungen, Zertifikate, Preise 
 **Datenschutz** (`src/pages/datenschutz.astro`): Entwurf auf Grundlage der bisherigen Erklärung (Stand 14.01.2026), abgeglichen mit dem Code des Anfrage-Assistenten (Projekt- und Kontaktdaten, Terminwünsche, optionale Fotos, keine Speicherung im Browser, Versand per HTTPS). Es fehlen die betrieblichen Angaben:
 - **Hosting-Anbieter** der neuen Website (Name, Sitz). IONOS nur nennen, wenn TPM dort weiter hostet.
 - **Empfänger der Anfragen**: Betreiber und Standort des Webhook-Servers. Ein Dienst (z. B. n8n, Vercel) wird erst genannt, wenn der Produktionsbetrieb bestätigt ist.
-- **E-Mail-Dienst** für info@tpm-bau.de (IONOS nur, wenn das Postfach dort bleibt).
+- **E-Mail-Dienst** für info@tpm-bau.de und ballout@tpm-bau.de (IONOS nur, wenn die Postfächer dort bleiben).
 - **Speicherfristen**: Server-Logdateien und Anfragen ohne Auftrag.
 - **Verträge zur Auftragsverarbeitung** mit allen genannten Dienstleistern; Übermittlung in Drittländer, falls zutreffend.
 - Datenschutzbeauftragter (falls benannt), Stand der Erklärung.
@@ -61,7 +61,7 @@ Erfunden wurde nichts: Keine Zahlen, Projekte, Bewertungen, Zertifikate, Preise 
 
 1. **Webhook-URL** in `.env` eintragen (`PUBLIC_ANFRAGE_WEBHOOK_URL=…`) und neu bauen. Ohne URL zeigt der Assistent einen Hinweis und bietet den Versand per E-Mail an. Das ist getestet.
 2. **CORS am Webhook** erlauben: `Access-Control-Allow-Origin: https://www.tpm-bau.de`, Methoden `POST, OPTIONS`, Header `Content-Type`. Details stehen in `docs/ANFRAGE-WEBHOOK.md`.
-3. **Workflow für eingehende Anfragen** einrichten (z. B. n8n: E-Mail an info@tpm-bau.de mit Fotos als Anhang). Honeypot-Feld und Ausfüllzeit stehen im JSON für eine zusätzliche Filterung bereit.
+3. **Workflow für eingehende Anfragen** einrichten (z. B. n8n: E-Mail an **ballout@tpm-bau.de** mit Fotos als Anhang, Reply-To = E-Mail des Kunden; Einstellungen in `docs/ANFRAGE-WEBHOOK.md`). Der Versand „Per E-Mail senden“ geht bereits an ballout@tpm-bau.de; info@tpm-bau.de bleibt allgemeine Kontaktadresse. Honeypot-Feld und Ausfüllzeit stehen im JSON für eine zusätzliche Filterung bereit.
 4. **Domain**: Die Seite geht von `https://www.tpm-bau.de` aus (Canonical, Sitemap). Die Variante ohne `www` per 301 umleiten (Vorlage in `deploy/nginx.conf`).
 5. **Test auf echten Geräten** (iPhone/Safari, Android/Chrome), vor allem Foto-Upload aus der Kamera (HEIC).
 6. Nach dem Einsetzen echter Fotos `npm run lighthouse` erneut ausführen.

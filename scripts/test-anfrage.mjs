@@ -196,7 +196,7 @@ console.log('\n1 · Validierung in jedem Schritt');
   await page.waitForSelector('[data-wz-send-error]:not([hidden])');
   check(received.length === 1, 'Server 500: Anfrage wurde gesendet');
   check(await page.isVisible('[data-wz-send-error]'), 'Server 500: Fehlermeldung mit Alternativen sichtbar');
-  check((await page.getAttribute('[data-wz-mailto]', 'href')).startsWith('mailto:info@tpm-bau.de'), 'Server 500: E-Mail-Alternative vorbereitet');
+  check((await page.getAttribute('[data-wz-mailto]', 'href')).startsWith('mailto:ballout@tpm-bau.de'), 'Server 500: E-Mail-Alternative vorbereitet');
   check(await page.isVisible('[data-wz-form]'), 'Server 500: Eingaben bleiben erhalten');
 
   /* 3 · Netzwerkabbruch */

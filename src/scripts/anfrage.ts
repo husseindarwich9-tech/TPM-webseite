@@ -1,7 +1,9 @@
 // Logik des Anfrage-Assistenten: Schritte, Prüfung, Foto-Verkleinerung, Versand als JSON.
 
+import { firma } from '../data/firma';
+
 const WEBHOOK_URL: string = (import.meta.env.PUBLIC_ANFRAGE_WEBHOOK_URL || '').trim();
-const EMAIL = 'info@tpm-bau.de';
+const EMAIL = firma.anfrageEmail; // Empfänger für „Per E-Mail senden“
 const MIN_SEKUNDEN = 5; // schneller füllt kein Mensch sechs Schritte aus
 const MAX_FOTOS = 6;
 const MAX_FOTO_BYTES = 15 * 1024 * 1024;

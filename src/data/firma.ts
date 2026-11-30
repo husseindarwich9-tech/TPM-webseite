@@ -17,6 +17,10 @@ export const firma = {
   telefonHref: 'tel:+493046998895',
   email: 'info@tpm-bau.de',
   emailHref: 'mailto:info@tpm-bau.de',
+  // Empfänger der Anfragen aus dem Anfrage-Assistenten (Versand „Per E-Mail senden“); info@ bleibt allgemeine Kontaktadresse.
+  // Der Online-Versand (Webhook) muss auf dem Server an dieselbe Adresse zustellen, siehe docs/ANFRAGE-WEBHOOK.md.
+  anfrageEmail: 'ballout@tpm-bau.de',
+  anfrageEmailHref: 'mailto:ballout@tpm-bau.de',
   url: 'https://www.tpm-bau.de',
   osmUrl:
     'https://www.openstreetmap.org/search?query=Gustav-M%C3%BCller-Platz%203%2C%2010829%20Berlin',

@@ -274,7 +274,7 @@ const ohneVersand = !(import.meta.env.PUBLIC_ANFRAGE_WEBHOOK_URL || '').trim();
       <div class="wz-send-error__actions">
         {/* „Erneut senden“ nur, wenn es einen Online-Versand gibt */}
         {!ohneVersand && <button type="submit" class="btn btn--ghost">Erneut senden</button>}
-        <a href={firma.emailHref} class="btn btn--ghost" data-wz-mailto><Icon name="mail" /> Per E-Mail senden</a>
+        <a href={firma.anfrageEmailHref} class="btn btn--ghost" data-wz-mailto><Icon name="mail" /> Per E-Mail senden</a>
         <a href={firma.telefonHref} class="btn btn--ghost"><Icon name="phone" /> Anrufen</a>
       </div>
     </div>

@@ -26,7 +26,9 @@ Anfragen annimmt und sonst nichts auslösen kann.
 
 In **n8n** zum Beispiel: Knoten „Webhook“ (POST, Response: „Immediately“, unter Options „Allowed Origins (CORS)“
 `https://www.tpm-bau.de` eintragen), danach Fotos aus `fotos[].dataUrl` in Binärdaten umwandeln und per E-Mail an
-info@tpm-bau.de schicken.
+**ballout@tpm-bau.de** schicken (Empfänger der Anfragen, gleich wie bei „Per E-Mail senden“; `firma.anfrageEmail` in
+`src/data/firma.ts`). Als „Antwort an“ (Reply-To) `kontakt.email` setzen, damit eine Antwort direkt an den Kunden geht.
+info@tpm-bau.de bleibt die allgemeine Kontaktadresse der Website.
 
 ## Spamschutz (ohne reCAPTCHA)
 
