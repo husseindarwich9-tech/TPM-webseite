@@ -42,11 +42,12 @@
   --ink: #0a1626;
   --ink-2: #0f2036;
   --ink-3: #172d48;
-  /* Dunkler Grundton der Flächen: Anthrazit aus dem TPM-Logo (Schriftfarbe der Original-Logodatei, siehe Logo.astro),
-     dazu zwei hellere Ebenen für Karten und Paneele im gleichen Helligkeitsabstand wie zuvor */
-  --grund: #383e42;
-  --grund-2: #42494d;
-  --grund-3: #4e565b;
+  /* Dunkler Grundton der Flächen: Tiefblau aus dem dunkelblauen Segment des TPM-Bildzeichens (#1b6dc1, public/logo.svg).
+     Farbton und Sättigung wie im Logo (210°, 75 %), Helligkeit für die große Fläche auf 17 % abgesenkt.
+     Dazu zwei hellere Ebenen für Karten und Paneele im gleichen Helligkeitsabstand wie zuvor */
+  --grund: #0b2b4c;
+  --grund-2: #0d355e;
+  --grund-3: #104275;
   --paper: #f3f1ec;
   --paper-2: #e9e6df;
   --paper-3: #d9d5cc;
@@ -243,7 +244,7 @@ a[href^='tel:']:not(.cbox):not(.cta__big) {
   background: var(--grund);
   color: var(--paper);
   --text: var(--paper);
-  /* Kleine helle Schrift auf dem Anthrazit-Grund minimal aufgehellt (gleicher Farbton), damit sie auch auf den
+  /* Kleine helle Schrift auf dem dunklen Grund minimal aufgehellt (gleicher Farbton), damit sie auch auf den
      helleren Karten mind. 4,5:1 Kontrast hat. Große Akzent-Überschriften behalten --sky-akzent. */
   --sky: #90bedf;
   --muted-light: #afb9c8;

@@ -28,7 +28,7 @@ export default function AuftraggeberLoop({ namen, logos = {} }: Props) {
       gap={56}
       hoverSpeed={24}
       fadeOut
-      fadeOutColor="#383e42"
+      fadeOutColor="#0b2b4c"
       ariaLabel="Auftraggeber als Laufband"
     />
   );
