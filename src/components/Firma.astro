@@ -1,6 +1,6 @@
 ---
 // Firmenname mit Original-Logo davor, falls es vorliegt (src/data/firmenlogos.ts). Ohne Logo nur der Name.
-import { firmenlogo } from '../data/firmenlogos';
+import { firmenlogo, logoHoehe } from '../data/firmenlogos';
 interface Props {
   name: string;
   class?: string;
@@ -9,22 +9,29 @@ const { name, class: klasse } = Astro.props;
 const logo = firmenlogo(name);
 ---
 <span class:list={['firma', klasse]}>
-  {logo && <img class="firma__logo" src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" />}
+  {logo && (
+    <img class="firma__logo" src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" style={`height:${logoHoehe(logo)}em`} />
+  )}
   <span class="firma__name">{name}</span>
 </span>
 
 <style>
   .firma {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5em;
+    gap: 0.25em 0.5em;
+    max-width: 100%;
   }
-  /* klein und optisch gleich groß: gleiche Höhe, sehr breite Logos werden begrenzt, nie verzerrt */
+  /* Bei Platzmangel darf der Name unter das Logo rutschen (ganze Wörter, nie getrennt) */
+  .firma__name {
+    min-width: 0;
+  }
+  /* klein und optisch gleich groß (Höhe je Logo aus logoHoehe: gleiche Fläche), nie verzerrt */
   .firma__logo {
     flex: none;
     width: auto;
     height: 1.25em;
-    max-width: 3.5em;
     object-fit: contain;
   }
   /* Auf dunklem Grund: Logo auf heller Fläche, damit es in seinen Originalfarben erkennbar bleibt */

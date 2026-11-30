@@ -24,7 +24,7 @@ export const firma = {
   mitgliedschaften: ['Handwerkskammer Berlin', 'BG BAU'],
   // Profil-Links fehlen noch. Solange url = null ist, wird kein Link ausgegeben.
   social: [
-    { name: 'Instagram', url: null as string | null },
+    { name: 'Instagram', url: 'https://www.instagram.com/tpm_bau_berlin/' as string | null },
     { name: 'TikTok', url: null as string | null },
     { name: 'LinkedIn', url: null as string | null },
   ],

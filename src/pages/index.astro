@@ -8,7 +8,7 @@ import Magnet from '../react-bits/Magnet';
 import PlanRaster from '../components/PlanRaster.astro';
 import GewerkeGrid from '../components/GewerkeGrid.astro';
 import Firma from '../components/Firma.astro';
-import { firmenlogo } from '../data/firmenlogos';
+import { firmenlogo, logoHoehe } from '../data/firmenlogos';
 import SpotlightCard from '../react-bits/SpotlightCard';
 import AuftraggeberLoop from '../components/react/AuftraggeberLoop';
 import { leistungen } from '../data/leistungen';
@@ -126,7 +126,12 @@ const ablauf = [
       <AuftraggeberLoop
         client:visible
         namen={firma.auftraggeber}
-        logos={Object.fromEntries(firma.auftraggeber.flatMap((n) => (firmenlogo(n) ? [[n, firmenlogo(n)!.src]] : [])))}
+        logos={Object.fromEntries(
+          firma.auftraggeber.flatMap((n) => {
+            const l = firmenlogo(n);
+            return l ? [[n, { src: l.src, hoehe: logoHoehe(l) }]] : [];
+          }),
+        )}
       />
     </div>
     <noscript>
@@ -495,7 +500,6 @@ const ablauf = [
     box-sizing: content-box;
     height: 1.1em;
     width: auto;
-    max-width: 3.5em;
     padding: 0.2em 0.3em;
     background: #f3f1ec;
     border-radius: 2px;

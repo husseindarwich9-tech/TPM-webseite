@@ -19,6 +19,10 @@ export const kurzname = (name: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+/** Höhe in em für optisch gleich große Logos: gleiche Fläche statt gleicher Höhe (breite Logos niedriger), begrenzt */
+export const logoHoehe = (logo: { width: number; height: number }) =>
+  Math.round(Math.min(1.5, Math.max(0.75, Math.sqrt(3.9 / (logo.width / logo.height)))) * 100) / 100;
+
 export function firmenlogo(name: string): ImageMetadata | undefined {
   const k = kurzname(name);
   const treffer = Object.entries(dateien).find(([pfad]) => pfad.split('/').pop()?.replace(/\.\w+$/, '') === k);

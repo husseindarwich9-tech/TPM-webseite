@@ -6,7 +6,7 @@ import LogoLoop from '../../react-bits/LogoLoop';
 interface Props {
   namen: readonly string[];
   /** Original-Logos je Name (nur vorhandene Dateien, siehe src/data/firmenlogos.ts) */
-  logos?: Record<string, string>;
+  logos?: Record<string, { src: string; hoehe: number }>;
 }
 
 export default function AuftraggeberLoop({ namen, logos = {} }: Props) {
@@ -15,7 +15,9 @@ export default function AuftraggeberLoop({ namen, logos = {} }: Props) {
       logos={namen.map((n) => ({
         node: (
           <span className="client-name">
-            {logos[n] && <img className="client-logo" src={logos[n]} alt="" decoding="async" />}
+            {logos[n] && (
+              <img className="client-logo" src={logos[n].src} alt="" decoding="async" style={{ height: `${logos[n].hoehe * 0.88}em` }} />
+            )}
             {n}
           </span>
         ),

@@ -3,6 +3,9 @@ import Logo from './Logo.astro';
 import LogoMark from './LogoMark.astro';
 import Icon from './Icon.astro';
 import Split from './Split.astro';
+import eHandwerk from '../assets/handwerk/e-handwerk.png';
+import hwkBerlin from '../assets/handwerk/handwerkskammer-berlin.png';
+import dasHandwerk from '../assets/handwerk/das-handwerk.png';
 import { firma } from '../data/firma';
 import { leistungen } from '../data/leistungen';
 
@@ -13,6 +16,22 @@ const { compact = false } = Astro.props;
 const jahr = new Date().getFullYear();
 const social = firma.social.filter((s): s is { name: (typeof firma.social)[number]['name']; url: string } => !!s.url);
 ---
+{/* Handwerksorganisationen (Zugehörigkeit von TPM bestätigt): dezente Logoreihe ohne Überschrift, Originalfarben */}
+<aside class="kennzeichen" aria-label="Handwerksorganisationen">
+  <div class="wrap">
+  <ul role="list" class="kennzeichen__reihe">
+    {[
+      [eHandwerk, 'E-Handwerk – Elektro · Energie · Digital'],
+      [hwkBerlin, 'Handwerkskammer Berlin'],
+      [dasHandwerk, 'Das Handwerk – Die Wirtschaftsmacht. Von nebenan.'],
+    ].map(([bild, name]) => (
+      <li>
+        <img src={(bild as ImageMetadata).src} width={(bild as ImageMetadata).width} height={(bild as ImageMetadata).height} alt={name as string} loading="lazy" decoding="async" />
+      </li>
+    ))}
+  </ul>
+  </div>
+</aside>
 <footer class:list={['footer on-ink', { 'footer--compact': compact }]}>
   {!compact && (
     <div class="cta wrap">
@@ -129,6 +148,26 @@ const social = firma.social.filter((s): s is { name: (typeof firma.social)[numbe
 </footer>
 
 <style>
+  /* Logoreihe der Handwerksorganisationen: heller Streifen über dem Footer, Logos in Originalfarben, gleich hoch */
+  .kennzeichen {
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+  }
+  .kennzeichen__reihe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem clamp(1.75rem, 4vw, 3.5rem);
+    margin-block: 0;
+    padding-block: clamp(1.25rem, 3vw, 1.75rem);
+  }
+  .kennzeichen__reihe img {
+    display: block;
+    width: auto;
+    height: clamp(1.9rem, 3.2vw, 2.4rem);
+    max-width: 100%;
+    object-fit: contain;
+  }
   .footer {
     position: relative;
     overflow: hidden;
