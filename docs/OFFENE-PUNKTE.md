@@ -60,7 +60,7 @@ Erfunden wurde nichts: Keine Zahlen, Projekte, Bewertungen, Zertifikate, Preise 
 ## 4. Technik vor dem Livegang
 
 1. **Webhook-URL** in `.env` eintragen (`PUBLIC_ANFRAGE_WEBHOOK_URL=…`) und neu bauen. Ohne URL zeigt der Assistent einen Hinweis und bietet den Versand per E-Mail an. Das ist getestet.
-2. **CORS am Webhook** erlauben: `Access-Control-Allow-Origin: https://www.tpm-bau.de`, Methoden `POST, OPTIONS`, Header `Content-Type`. Details stehen in `docs/ANFRAGE-WEBHOOK.md`.
+2. **CORS am Webhook** erlauben: `Access-Control-Allow-Origin: https://www.tpm-bau.de`, Methoden `POST, OPTIONS`, Header `Content-Type`. Details stehen in `docs/ANFRAGE-WEBHOOK.md`. Die Vorschau-Einzeldatei sendet mit der Herkunft `null` (abgeschotteter Rahmen). Ist am Webhook nur die echte Adresse erlaubt, bietet die Datei automatisch „Per E-Mail senden“ an.
 3. **Workflow für eingehende Anfragen** einrichten (z. B. n8n: E-Mail an **ballout@tpm-bau.de** mit Fotos als Anhang, Reply-To = E-Mail des Kunden; Einstellungen in `docs/ANFRAGE-WEBHOOK.md`). Der Versand „Per E-Mail senden“ geht bereits an ballout@tpm-bau.de; info@tpm-bau.de bleibt allgemeine Kontaktadresse. Honeypot-Feld und Ausfüllzeit stehen im JSON für eine zusätzliche Filterung bereit.
 4. **Domain**: Die Seite geht von `https://www.tpm-bau.de` aus (Canonical, Sitemap). Die Variante ohne `www` per 301 umleiten (Vorlage in `deploy/nginx.conf`).
 5. **Test auf echten Geräten** (iPhone/Safari, Android/Chrome), vor allem Foto-Upload aus der Kamera (HEIC).

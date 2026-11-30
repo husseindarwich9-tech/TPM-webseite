@@ -18,7 +18,7 @@ const { items, reverse = false, speed = 45, variant = 'large' } = Astro.props;
       <div class="marquee__set">
         {items.map((n, i) => (
           <>
-            <span class:list={['marquee__item', { 'marquee__item--outline': i % 2 === 1 }]}><Firma name={n} /></span>
+            <span class:list={['marquee__item', { 'marquee__item--outline': i % 2 === 1 }]}><Firma name={n} laden="eager" /></span>
             <svg class="marquee__sep" viewBox="0 0 600 495"><polygon points="372,7 354,120 0,490" /><polygon points="372,7 600,490 354,120" /></svg>
           </>
         ))}
@@ -68,6 +68,28 @@ const { items, reverse = false, speed = 45, variant = 'large' } = Astro.props;
   .marquee__sep polygon:last-child {
     fill: var(--blue);
   }
+  /* Lauf: reine CSS-Animation (läuft im Compositor, rechnet nicht beim Scrollen). Die Spur besteht aus zwei
+     gleichen Sätzen; nach genau einem Satz beginnt die Schleife nahtlos von vorn. Dauer aus data-speed (px/s),
+     gesetzt vom Skript unten; außerhalb des Bildes angehalten. */
+  html.motion .marquee__track {
+    animation: marquee-lauf var(--dauer, 60s) linear infinite;
+  }
+  html.motion .marquee[data-marquee='reverse'] .marquee__track {
+    animation-direction: reverse;
+  }
+  .marquee.is-angehalten .marquee__track {
+    animation-play-state: paused;
+  }
+  @keyframes marquee-lauf {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track {
+      animation: none !important;
+    }
+  }
   html:not(.motion) .marquee {
     -webkit-mask-image: none;
     mask-image: none;
@@ -96,3 +118,18 @@ const { items, reverse = false, speed = 45, variant = 'large' } = Astro.props;
     display: none;
   }
 </style>
+
+<script>
+  // Geschwindigkeit: Dauer einer Runde = Breite eines Satzes / data-speed (px/s). Nur beim Laden und bei
+  // Größenänderung gemessen, nie beim Scrollen. Außerhalb des Bildes hält das Band an.
+  document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((band) => {
+    const satz = band.querySelector<HTMLElement>('.marquee__set');
+    if (!satz) return;
+    const tempo = Number(band.dataset.speed) || 45;
+    const messen = () => band.style.setProperty('--dauer', `${Math.max(10, satz.offsetWidth / tempo).toFixed(1)}s`);
+    messen();
+    if ('ResizeObserver' in window) new ResizeObserver(messen).observe(satz);
+    if ('IntersectionObserver' in window)
+      new IntersectionObserver((e) => band.classList.toggle('is-angehalten', !e.some((x) => x.isIntersecting))).observe(band);
+  });
+</script>

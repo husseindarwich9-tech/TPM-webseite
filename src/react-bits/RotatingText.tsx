@@ -179,6 +179,9 @@ const RotatingText = forwardRef<RotatingTextRef, RotatingTextProps>((props, ref)
 
   const [currentTextIndex, setCurrentTextIndex] = useState<number>(0);
   const [hovered, setHovered] = useState(false);
+  // Angepasst für TPM: Außerhalb des Bildes nicht weiterwechseln (sonst rechnet die Animation beim Scrollen mit)
+  const [imBild, setImBild] = useState(true);
+  const rootRef = useRef<HTMLSpanElement | null>(null);
   const indexRef = useRef(0);
   const onNextRef = useRef(onNext);
   onNextRef.current = onNext;
@@ -265,7 +268,15 @@ const RotatingText = forwardRef<RotatingTextRef, RotatingTextProps>((props, ref)
     [next, previous, jumpTo, reset]
   );
 
-  const paused = pauseOnHover && hovered;
+  const paused = (pauseOnHover && hovered) || !imBild;
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((e) => setImBild(e.some((x) => x.isIntersecting)));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!auto || paused) return;
@@ -367,6 +378,7 @@ const RotatingText = forwardRef<RotatingTextRef, RotatingTextProps>((props, ref)
   return (
     <MotionConfig reducedMotion="user">
       <motion.span
+        ref={rootRef}
         className={cn('text-rotate', highlight && 'text-rotate-highlight', mainClassName)}
         {...rest}
         style={blockStyle}

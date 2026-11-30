@@ -12,10 +12,27 @@ const DIST = 'dist';
 const OUT = 'vorschau/TPM-Bau-Vorschau.html';
 fs.mkdirSync('vorschau', { recursive: true });
 
-const mime = { '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg' };
+const mime = { '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif' };
 const dataUri = (f) => `data:${mime[path.extname(f)] || 'application/octet-stream'};base64,${fs.readFileSync(path.join(DIST, f)).toString('base64')}`;
 const dateienEinbetten = (text) =>
   text.replace(/url\((['"]?)(\/[^'")]+)\1\)/g, (m, _q, u) => (fs.existsSync(path.join(DIST, u)) ? `url(${dataUri(u)})` : m));
+
+// Bilder (Logos, Kennzeichen …): Per Doppelklick gibt es keinen Ordner /_astro/ neben der Datei. Jede Bilddatei
+// wird deshalb EINMAL als data:-URL in den Daten abgelegt. In den Seiten steht an ihrer Stelle ein Platzhalter,
+// den die Hülle beim Aufbau der Seite ersetzt. Das erfasst src, srcset und die Daten der React-Laufbänder
+// (props, dort mit &quot; maskiert), so stimmen Erstdarstellung und die Darstellung nach dem Start von React überein.
+const BILDPFAD = /(?<=["'(,\s]|&quot;)\/[A-Za-z0-9._\/-]+\.(?:svg|png|webp|avif|jpe?g|gif)(?=["'&\s,)])/g;
+const bilder = [];
+const bildNummer = new Map();
+const bilderErsetzen = (text) =>
+  text.replace(BILDPFAD, (pfad) => {
+    if (!fs.existsSync(path.join(DIST, pfad))) return pfad;
+    if (!bildNummer.has(pfad)) {
+      bildNummer.set(pfad, bilder.length);
+      bilder.push(dataUri(pfad));
+    }
+    return `__TPM_BILD_${bildNummer.get(pfad)}__`;
+  });
 
 // Alle Seiten einsammeln
 const dateien = [];
@@ -56,7 +73,7 @@ for (const f of fs.readdirSync(path.join(DIST, '_astro')).filter((x) => x.endsWi
   // Abfrageparameter (z. B. für den Anfrage-Assistenten) kommen aus der Vorschau, nicht aus der Adresse
   const code = importeUmschreiben(
     fs.readFileSync(path.join(DIST, '_astro', f), 'utf8').replace(/location\.search/g, '(window.__tpmSuche||location.search)'),
-  );
+  ).replace(BILDPFAD, (pfad) => (fs.existsSync(path.join(DIST, pfad)) ? dataUri(pfad) : pfad));
   importMap.imports[teilName(f)] = `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
 }
 
@@ -82,7 +99,13 @@ for (const file of dateien) {
     .replace(/<script type="module" src="\/_astro\/page\.[^"]+\.js"><\/script>/g, '')
     .replace(/<script type="module" src="\/_astro\/([^"]+\.js)"><\/script>/g, (_m, f) => `<script type="module">import "${teilName(f)}";</script>`)
     .replace(/(component-url|renderer-url)="\/_astro\/([^"]+\.js)"/g, (_m, attr, f) => `${attr}="${teilName(f)}"`);
-  seiten.push({ route: route(file), titel, body: dateienEinbetten(linksUmschreiben(body)) });
+  seiten.push({ route: route(file), titel, body: bilderErsetzen(dateienEinbetten(linksUmschreiben(body))) });
+}
+
+// Selbstprüfung: Kein Bild darf noch auf eine Datei neben der Vorschau verweisen (sonst fehlt es per Doppelklick)
+for (const s of seiten) {
+  const rest = s.body.match(/(?:["'(,\s]|&quot;)\/[^"'&\s,)]+\.(?:svg|png|webp|avif|jpe?g|gif)(?=["'&\s,)])/);
+  if (rest) throw new Error(`Bild ohne Einbettung auf ${s.route}: ${rest[0]}`);
 }
 
 // Gemeinsamer Kopf für alle Seiten (Stile mit eingebetteten Schriften, Import-Map, Animations-Weiche)
@@ -142,7 +165,7 @@ if (window.__tpmScrollZiel > 0) {
 }
 <\/script>`;
 
-const daten = JSON.stringify({ kopf: gemeinsam.kopf, skript: seitenSkript, seiten }).replace(/</g, '\\u003c');
+const daten = JSON.stringify({ kopf: gemeinsam.kopf, skript: seitenSkript, seiten, bilder }).replace(/</g, '\\u003c');
 
 const shell = `<!doctype html>
 <html lang="de">
@@ -231,13 +254,17 @@ const shell = `<!doctype html>
   }
   // Wert als JavaScript-Literal, das kein HTML-Endtag enthalten kann
   function literal(v) { return JSON.stringify(v).replace(/</g, '\\u003c'); }
+  // Bild-Platzhalter durch die eingebetteten Bilder ersetzen (nur Nummern, die es gibt)
+  function mitBildern(html) {
+    return html.replace(/__TPM_BILD_(\\d+)__/g, function (m, n) { return D.bilder[+n] || m; });
+  }
   function maskiere(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function dokument(z, scrollZiel) {
     var s = routen[z.pfad];
     var y = Math.max(0, Math.min(1e6, Math.round(Number(scrollZiel) || 0)));
     return '<!doctype html><html lang="de"><head><title>' + maskiere(s.titel) + '</title>' +
       '<script>window.__tpmSuche=' + literal(z.suche) + ';window.__tpmAnker=' + literal(z.anker) + ';window.__tpmScrollZiel=' + y + ';<\\/script>' +
-      D.kopf + '</head><body>' + s.body + D.skript + '</body></html>';
+      D.kopf + '</head><body>' + mitBildern(s.body) + D.skript + '</body></html>';
   }
   function zeige(ziel, scrollZiel) {
     var z = pruefe(ziel);

@@ -4,13 +4,15 @@ import { firmenlogo, logoHoehe } from '../data/firmenlogos';
 interface Props {
   name: string;
   class?: string;
+  /** „eager“ im Laufband: Dort laufen die Logos seitlich ins Bild und würden sonst erst beim Erscheinen geladen */
+  laden?: 'lazy' | 'eager';
 }
-const { name, class: klasse } = Astro.props;
+const { name, class: klasse, laden = 'lazy' } = Astro.props;
 const logo = firmenlogo(name);
 ---
 <span class:list={['firma', klasse]}>
   {logo && (
-    <img class="firma__logo" src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" style={`height:${logoHoehe(logo)}em`} />
+    <img class="firma__logo" src={logo.src} width={logo.width} height={logo.height} alt="" loading={laden} decoding="async" style={`height:${logoHoehe(logo)}em`} />
   )}
   <span class="firma__name">{name}</span>
 </span>

@@ -11,19 +11,23 @@ const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 if (root.classList.contains('motion') && !reduced.matches) {
-  gsap.registerPlugin(ScrollTrigger);
-  ScrollTrigger.config({ ignoreMobileResize: true });
   root.classList.add('motion-ready');
   init();
 }
 
 function init() {
   /* ── Leistungsseiten: Gewerk-Schleife im Raum (läuft nur, solange er im Bild ist) ── */
-  fokusRaeume();
+  // ScrollTrigger nur dort starten, wo es einen Raum gibt: Einmal registriert, hält er eine Dauerschleife
+  // (requestAnimationFrame in jedem Bild) am Laufen, auf allen anderen Seiten ganz ohne Nutzen.
+  if (document.querySelector('svg[data-raum][data-focus]')) {
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    fokusRaeume();
 
-  // Nach dem Laden von Schriften/Bildern Positionen neu berechnen
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
-  window.addEventListener('load', () => ScrollTrigger.refresh());
+    // Nach dem Laden von Schriften/Bildern Positionen neu berechnen
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    window.addEventListener('load', () => ScrollTrigger.refresh());
+  }
 
   // Wechselt der Nutzer zur Laufzeit auf reduzierte Bewegung: alles anhalten.
   reduced.addEventListener('change', (e) => {

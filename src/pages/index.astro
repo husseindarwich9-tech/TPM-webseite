@@ -354,9 +354,6 @@ const ablauf = [
     position: absolute;
     inset: 0;
     z-index: -1;
-    /* Raster läuft nach oben aus, Text bleibt gut lesbar */
-    mask-image: linear-gradient(to bottom, transparent 0%, transparent 62%, #000 88%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 62%, #000 88%);
   }
   .hero__grid::after {
     content: '';
@@ -364,6 +361,17 @@ const ablauf = [
     inset: 0;
     pointer-events: none;
     background: radial-gradient(ellipse 55% 55% at 22% 48%, rgba(18, 71, 125, 0.85), rgba(18, 71, 125, 0) 75%);
+  }
+  /* Raster läuft nach oben aus, Text bleibt gut lesbar. Bewusst als Überblendung in der Grundfarbe statt als
+     mask-image: Auf dem einfarbigen Grund ergibt das dasselbe Bild, aber die Maske zwang den Browser, die große
+     3D-Rasterebene in jedem Bild über eine Zwischenfläche zu zeichnen. Das ließ das Scrollen im Einstieg stocken. */
+  .hero__grid::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--grund) 0%, var(--grund) 62%, rgb(18 71 125 / 0) 88%);
   }
   .hero__inner {
     /* Oben ausgerichtet statt zentriert: Ändert sich unten etwas (z. B. Schriftwechsel), springt der Text nicht */
