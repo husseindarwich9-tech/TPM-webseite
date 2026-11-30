@@ -1,6 +1,6 @@
 # Original-Logos der Geschäftspartner und Zulieferer
 
-Logos in **diesem Ordner** erscheinen automatisch klein neben dem Firmennamen (Startseite, Gewerbe-Seite, Partnerseite;
+Logos in **diesem Ordner** erscheinen automatisch klein neben dem Firmennamen (Laufband der Startseite mit Auftraggebern und Zulieferern, Gewerbe-Seite, Partnerseite;
 `src/data/firmenlogos.ts`). Der Dateiname muss dem Kurznamen entsprechen, die Endung ist frei (SVG bevorzugt).
 
 Nur Originaldateien verwenden, keine nachgebauten Logos und keine Bilder aus Logo-Sammelseiten oder der Bildersuche.

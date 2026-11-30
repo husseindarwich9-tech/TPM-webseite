@@ -117,17 +117,17 @@ const ablauf = [
     </div>
   </section>
 
-  <!-- ═════════ AUFTRAGGEBER ═════════ -->
+  <!-- ═════════ AUFTRAGGEBER UND ZULIEFERER: jede Firma einmal, nur im Laufband ═════════ -->
   <section class="clients on-ink" aria-labelledby="clients-title">
     <div class="wrap clients__head">
-      <h2 id="clients-title" class="label">Auftraggeber (Auswahl)</h2>
+      <h2 id="clients-title" class="label">Auftraggeber und Zulieferer (Auswahl)</h2>
     </div>
     <div class="clients__loop">
       <AuftraggeberLoop
         client:visible
-        namen={firma.auftraggeber}
+        namen={[...firma.auftraggeber, ...firma.zulieferer]}
         logos={Object.fromEntries(
-          firma.auftraggeber.flatMap((n) => {
+          [...firma.auftraggeber, ...firma.zulieferer].flatMap((n) => {
             const l = firmenlogo(n);
             return l ? [[n, { src: l.src, hoehe: logoHoehe(l) }]] : [];
           }),
@@ -137,7 +137,7 @@ const ablauf = [
     <noscript>
       <div class="wrap">
         <ul role="list" class="clients__list">
-          {firma.auftraggeber.map((n) => <li><Firma name={n} /></li>)}
+          {[...firma.auftraggeber, ...firma.zulieferer].map((n) => <li><Firma name={n} /></li>)}
         </ul>
       </div>
     </noscript>
@@ -194,16 +194,6 @@ const ablauf = [
     </div>
     <div class="wrap services__more">
       <a href="/leistungen/" class="arrow-link">Alle Leistungen nach Bauphasen <Icon name="arrow" /></a>
-    </div>
-  </section>
-
-  <!-- ═════════ ZULIEFERER ═════════ -->
-  <section class="suppliers" aria-labelledby="suppliers-title">
-    <div class="wrap">
-      <h2 id="suppliers-title" class="label suppliers__title">Unsere Zulieferer</h2>
-      <ul role="list" class="suppliers__list">
-        {firma.zulieferer.map((n) => <li><Firma name={n} /></li>)}
-      </ul>
     </div>
   </section>
 
@@ -504,23 +494,6 @@ const ablauf = [
     background: #f3f1ec;
     border-radius: 2px;
     object-fit: contain;
-  }
-  /* Zulieferer: gleiche Darstellung wie die Auftraggeber (Name, Logo davor), auf hellem Grund */
-  .suppliers {
-    padding-block: clamp(2.5rem, 5vw, 4rem);
-    border-top: 1px solid var(--line);
-  }
-  .suppliers__title {
-    margin: 0 0 1.5rem;
-  }
-  .suppliers__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem 2.25rem;
-    margin: 0;
-    font-size: clamp(1.05rem, 1.6vw, 1.35rem);
-    font-weight: 620;
-    font-stretch: 108%;
   }
   .clients__loop :global(.client-name) {
     font-size: clamp(1.15rem, 2vw, 1.6rem);
