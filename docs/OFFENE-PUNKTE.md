@@ -1,71 +1,95 @@
-# Offene Punkte
+# Offene Punkte vor dem Livegang
 
-> `npm run build && npm run check:livegang` prüft die meisten der folgenden Punkte automatisch und bricht ab,
-> solange einer davon fehlt. Die Seite erst veröffentlichen, wenn die Prüfung ohne Hindernisse durchläuft.
+> `npm run build && npm run check:livegang` prüft die technischen Punkte automatisch und bricht ab, solange einer
+> fehlt. Die Seite erst veröffentlichen, wenn die Prüfung ohne Hindernisse durchläuft.
 
-Alles, was auf der Seite als **[PLATZHALTER: …]** markiert ist oder vor dem Livegang bestätigt werden muss.
-Erfunden wurde nichts: Keine Zahlen, Projekte, Bewertungen, Zertifikate, Preise oder Garantien außer denen aus dem Briefing.
+Stand 1. Dezember 2026. Erfunden wurde nichts. Was nicht belegt war, steht nicht auf der Seite, sondern hier.
 
-## 1. Material, das noch fehlt
+## 1. Zwingend vor der Freischaltung
 
-| Was | Wo auf der Seite | Hinweis |
+### 1.1 Projekt- und Baustellenfotos (angekündigt)
+
+Vier Fotoflächen sind bewusst offen und zeigen bis dahin eine gezeichnete Fläche mit dem Hinweis
+„[PLATZHALTER: Foto]“. `check:livegang` blockiert, solange sie offen sind.
+
+| Foto | Seite | Eintrag in `src/data/bilder.ts` |
 |---|---|---|
-| **`startfoto.jpg`** (Mitarbeiter im TPM-Shirt vor dem Wandgemälde) | Startseite (groß im Abschnitt „Wer wir sind“), Über uns (Team) | Lag beim Bau nicht im Projekt. In `bilder-vom-kunden/` legen und neu bauen, dann erscheint es automatisch. Das Foto wird nie beschnitten. Soll das Foto stattdessen in den ersten Bildschirm, ist das eine kleine Änderung. |
-| Original-Logo als SVG | überall | Das Logo wurde nach der gelieferten Bilddatei (PNG) neu gezeichnet, Form und Farben daraus vermessen. Liegt eine Originaldatei als SVG vor, kann sie 1:1 eingesetzt werden. |
-| Teamfoto, Porträt des Geschäftsführers | Über uns | Platzhalterfläche mit Hinweis |
-| Foto „Mitarbeitende bei der Arbeit“ | Karriere | Platzhalterfläche mit Hinweis |
-| Foto einer fertigen Gewerbefläche (echtes TPM-Projekt) | Gewerbe & Hausverwaltungen | Platzhalterfläche mit Hinweis |
-| Projektfotos je Leistung (optional) | Leistungsseiten | Als `bilder-vom-kunden/leistung-<slug>.jpg` ablegen, erscheint automatisch |
-| Links zu TikTok und LinkedIn | Footer | Instagram ist eingetragen (`instagram.com/tpm_bau_berlin`, Linkziel der bisherigen TPM-Website). TikTok und LinkedIn führen dort nur auf „#“; ohne Adresse erscheint kein Symbol (`src/data/firma.ts` → `social`). |
-| Ausgeschriebener Name von „WGBG“ | Startseite (Laufband), Gewerbe, Partner | Logo ist eingebunden (Datei von tpm-bau.de mit Schriftzug „WGBG“), angezeigt wird weiter die Kurzbezeichnung. |
-| Original-Bildzeichen (Vektor) | überall | Dunkler Grundton `#12477d` ist das dunkelblaue Segment `#1b6dc1`, auf 65 % abgedunkelt; die Farbe stimmt exakt mit dem Logo der bestehenden Seite tpm-bau.de (PNG, 1684 × 418) überein. Abweichung: Dort ist das Bildzeichen fast quadratisch (412 × 414 px), in `public/logo.svg` etwa 3 % höher (600 × 620). Originaldatei (am besten SVG) zum Abgleich benötigt. |
-| Erreichbarkeit / Bürozeiten | Kontakt | `src/data/firma.ts` → `oeffnungszeiten` |
+| Mitarbeiter im TPM-Shirt vor dem Wandgemälde (`startfoto.jpg`), sonst Teamfoto | Über uns (Team) | `startfoto` bzw. `team` |
+| Porträt Onur Bayram, Geschäftsführer | Über uns | `geschaeftsfuehrer` |
+| Mitarbeitende bei der Arbeit, gern mit Auszubildenden | Karriere | `karriere` |
+| Fertig ausgebaute Gewerbe- oder Bürofläche aus einem echten TPM-Projekt | Gewerbe & Hausverwaltungen | `gewerbe` |
 
-## 2. Inhalte, die TPM liefern oder bestätigen muss
+Fotos in `bilder-vom-kunden/` legen, beim Eintrag unter `datei` den Dateinamen eintragen, neu bauen (README).
+Projektfotos je Leistung sind optional (`bilder-vom-kunden/leistung-<slug>.jpg`, erscheinen automatisch).
 
-- **Notdienst**: Gibt es Erreichbarkeit außerhalb der Bürozeiten? (FAQ)
-- **Einsatzgebiet**: nur Berlin oder auch Umland? (FAQ)
-- **Kosten für Besichtigung und Angebot**: kostenlos oder nicht? (FAQ)
-- **Gewerbekunden**: Angaben zu Rahmenverträgen, Reaktionszeiten, Abrechnung, falls gewünscht (Gewerbe-Seite)
-- **Gründungsgeschichte / persönliche Worte** des Geschäftsführers (Über uns)
-- **Karriere**: offene Stellen, Ausbildungsbeginn (ausgebildet wird nur Elektroniker/-in, Energie- und Gebäudetechnik, weil nur im Elektrohandwerk ein Meister im Betrieb ist), Leistungen für Mitarbeitende
-- **Leistungsumfänge je Gewerk** (`src/data/leistungen.ts`): Sie beschreiben übliche Arbeiten des Gewerks. Bitte prüfen, ob alles so angeboten wird, insbesondere:
-  - **Elektroinstallation**: Laut TPM ist ein Elektromeister im Betrieb. Die Eintragung in die Handwerksrolle gehört ins Impressum (siehe Abschnitt 3).
-  - **Heizung, Lüftung, Sanitär**: Umfang (z. B. Heizkörpermontage, Lüftung) bestätigen
-  - **Fliesen**: „Abdichtung in Nassbereichen“ bestätigen
-  - **Putz/Spachtel**: Qualitätsstufen Q1–Q4 bestätigen
-- **Ablauf in fünf Schritten** (Startseite: Anfrage → Abstimmung → Angebot → Umsetzung → Abnahme): Entspricht das dem tatsächlichen Vorgehen, z. B. ob es immer eine Besichtigung gibt?
-- **Namensnennung der Auftraggeber** (Union Investment, Five Guys, Apleona …): Ist die öffentliche Nennung mit den Kunden abgestimmt? Es werden nur die Namen als Text gezeigt, keine Logos.
-- **Kundenstimmen**: Sie stammen laut Briefing von der alten Seite. Bitte bestätigen, dass sie weiter verwendet werden dürfen (Namen „P. Morina“, „M. Ahmed“).
-- **Stadtteil**: Auf „Über uns“ steht „Schöneberg“ (PLZ 10829). Bitte bestätigen.
+### 1.2 Anfrageversand an ballout@tpm-bau.de
 
-## 3. Rechtliches (vor dem Livegang fachkundig prüfen lassen)
+Stand: **nicht eingerichtet.** Der Anfrage-Assistent ist fertig und getestet (an einem lokalen Testempfänger), es gibt
+aber noch keinen Versanddienst für TPM. Im angebundenen n8n (Hostinger) gibt es weder einen TPM-Workflow noch einen
+Mailzugang von TPM; die dort vorhandenen Zugänge gehören zu anderen Projekten und werden für TPM nicht verwendet.
 
-**Impressum** (`src/pages/impressum.astro`): Firmenname, Anschrift, Geschäftsführer, Registergericht (Amtsgericht Charlottenburg), HRB 235870 B und E-Mail sind aus dem bisherigen Impressum übernommen. Von TPM zu bestätigen:
-- **Telefonnummer**: Das bisherige Impressum nennt 030 364 299 61, die übrige neue Website und die E-Mail-Signatur nennen +49 30 4699 8895. Welche Nummer gilt (im Impressum und auf der übrigen Seite)?
-- **USt-IdNr.**: steht in der E-Mail-Signatur, die Nummer liegt hier aber nicht vor. Bitte bestätigen und eintragen.
-- **Verbraucherschlichtung**: Der veraltete Absatz zur EU-Online-Streitbeilegungsplattform ist entfernt. Ob und welcher Hinweis nach § 36 VSBG nötig ist, klärt TPM (z. B. Zahl der Beschäftigten, Teilnahmebereitschaft); erst danach wird ein Absatz aufgenommen.
-- Eintragung in die Handwerksrolle (Gewerke), Berufsbezeichnung und Kammer, Berufshaftpflicht (falls zutreffend).
+Benötigt:
+1. **Absender-Postfach von TPM mit SMTP-Zugang** (z. B. ballout@tpm-bau.de selbst oder ein eigenes Absenderpostfach)
+   und die Entscheidung, **wer den Webhook betreibt** (z. B. n8n auf eigenem Server).
+2. Workflow nach `docs/ANFRAGE-WEBHOOK.md` einrichten: Mail an ballout@tpm-bau.de mit allen Angaben und Fotos als
+   Anhang, Reply-To = E-Mail des Kunden, **Antwort `{"ok": true}` erst nach dem Versand**.
+3. Produktions-URL in `.env` (`PUBLIC_ANFRAGE_WEBHOOK_URL`) und in `deploy/nginx.conf` (`connect-src`) eintragen,
+   neu bauen.
+4. **Echte Testanfrage** über die Website senden und den **Eingang im Postfach ballout@tpm-bau.de bestätigen**
+   (mit Foto). Erst damit ist der Versand abgenommen.
 
-**Datenschutz** (`src/pages/datenschutz.astro`): Entwurf auf Grundlage der bisherigen Erklärung (Stand 14.01.2026), abgeglichen mit dem Code des Anfrage-Assistenten (Projekt- und Kontaktdaten, Terminwünsche, optionale Fotos, keine Speicherung im Browser, Versand per HTTPS). Es fehlen die betrieblichen Angaben:
-- **Hosting-Anbieter** der neuen Website (Name, Sitz). IONOS nur nennen, wenn TPM dort weiter hostet.
-- **Empfänger der Anfragen**: Betreiber und Standort des Webhook-Servers. Ein Dienst (z. B. n8n, Vercel) wird erst genannt, wenn der Produktionsbetrieb bestätigt ist.
-- **E-Mail-Dienst** für info@tpm-bau.de und ballout@tpm-bau.de (IONOS nur, wenn die Postfächer dort bleiben).
-- **Speicherfristen**: Server-Logdateien und Anfragen ohne Auftrag.
-- **Verträge zur Auftragsverarbeitung** mit allen genannten Dienstleistern; Übermittlung in Drittländer, falls zutreffend.
-- Datenschutzbeauftragter (falls benannt), Stand der Erklärung.
+### 1.3 Rechtliche Angaben, die nur TPM liefern kann
 
-**AGB** (`src/pages/agb.astro`): Nur eine Gliederung, kein Vertragstext. Die alten Seiten enthalten keine AGB (der Link führte dort auf „#“). Verweise auf AGB: Link „AGB“ im Fußbereich jeder Seite (`src/components/Footer.astro`), die Seite `/agb/` selbst (in der Sitemap) und die Livegang-Prüfung (`scripts/check-livegang.mjs`, Pflichtseite). Entscheidung über diese Verweise, sobald TPM bestätigt, ob eigene AGB vorliegen.
+**Impressum** (`src/pages/impressum.astro`) enthält: Firma, Anschrift, Geschäftsführer, Telefon +49 30 4699 8895,
+E-Mail info@tpm-bau.de, Amtsgericht Charlottenburg, HRB 235870 B, zuständige Kammer (Handwerkskammer Berlin), HwO.
+Es fehlen:
+- **USt-IdNr.** – Pflichtangabe, sofern vorhanden (laut TPM steht sie in der E-Mail-Signatur; der Wert liegt hier nicht vor).
+- **Eintragung in die Handwerksrolle mit gesetzlicher Berufsbezeichnung** (z. B. welches zulassungspflichtige
+  Handwerk, Staat der Verleihung) – für zulassungspflichtige Handwerke Pflichtangabe.
+- **Verbraucherschlichtung (§ 36 VSBG)**: Hatte TPM am 31.12. des Vorjahres mehr als 10 Beschäftigte? Dann ist
+  anzugeben, ob TPM an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilnimmt. Bei höchstens
+  10 Beschäftigten entfällt der Hinweis.
+- Nicht übernommen: Absatz zur EU-Online-Streitbeilegungsplattform (Plattform zum 20.07.2025 eingestellt).
+- Optional: Berufshaftpflichtversicherung (Name, Sitz, Geltungsbereich), falls vorhanden.
 
-## 4. Technik vor dem Livegang
+**Datenschutz** (`src/pages/datenschutz.astro`) ist ohne Platzhalter, nennt Dienstleister aber nur als Kategorien.
+Vor dem Livegang bestätigen und dann konkret eintragen:
+- **Hosting-Anbieter** der neuen Website (geplant laut Projekt: eigener Server bei Hetzner; nicht bestätigt).
+  IONOS nur nennen, wenn TPM dort tatsächlich hostet.
+- **Betreiber des Webhooks** (Annahme der Anfragen inkl. Fotos) und **E-Mail-Dienst** für info@ und ballout@
+  (IONOS nur, wenn die Postfächer dort liegen; aus dieser Umgebung nicht prüfbar).
+- **Verträge zur Auftragsverarbeitung** mit diesen Dienstleistern; Übermittlung in Drittländer, falls zutreffend.
+- **Datenschutzbeauftragter**, falls TPM einen benennen muss bzw. benannt hat.
+- Konkrete **Speicherfristen** (optional; derzeit „so lange wie erforderlich“ wie in der bisherigen Erklärung).
 
-1. **Webhook-URL** in `.env` eintragen (`PUBLIC_ANFRAGE_WEBHOOK_URL=…`) und neu bauen. Ohne URL zeigt der Assistent einen Hinweis und bietet den Versand per E-Mail an. Das ist getestet.
-2. **CORS am Webhook** erlauben: `Access-Control-Allow-Origin: https://www.tpm-bau.de`, Methoden `POST, OPTIONS`, Header `Content-Type`. Details stehen in `docs/ANFRAGE-WEBHOOK.md`. Die Vorschau-Einzeldatei sendet mit der Herkunft `null` (abgeschotteter Rahmen). Ist am Webhook nur die echte Adresse erlaubt, bietet die Datei automatisch „Per E-Mail senden“ an.
-3. **Workflow für eingehende Anfragen** einrichten (z. B. n8n: E-Mail an **ballout@tpm-bau.de** mit Fotos als Anhang, Reply-To = E-Mail des Kunden; Einstellungen in `docs/ANFRAGE-WEBHOOK.md`). Der Versand „Per E-Mail senden“ geht bereits an ballout@tpm-bau.de; info@tpm-bau.de bleibt allgemeine Kontaktadresse. Honeypot-Feld und Ausfüllzeit stehen im JSON für eine zusätzliche Filterung bereit.
-4. **Domain**: Die Seite geht von `https://www.tpm-bau.de` aus (Canonical, Sitemap). Die Variante ohne `www` per 301 umleiten (Vorlage in `deploy/nginx.conf`).
-5. **Test auf echten Geräten** (iPhone/Safari, Android/Chrome), vor allem Foto-Upload aus der Kamera (HEIC).
-6. Nach dem Einsetzen echter Fotos `npm run lighthouse` erneut ausführen.
+Empfehlung: Impressum und Datenschutzerklärung vor dem Livegang fachkundig prüfen lassen.
 
-## 5. Hinweise zur Arbeitsumgebung
+### 1.4 Betrieb
 
-- Die alte Seite `www.tpm-bau.de` und Bilddienste (Unsplash, Pexels, Wikimedia, Pixabay) waren aus der Cloud-Arbeitsumgebung gesperrt. Deshalb gab es keinen Abgleich mit der alten Seite und keine Stockfotos. Stattdessen gibt es eigens gezeichnete Werkzeichnungen im Planstil (siehe `docs/BILDQUELLEN.md`).
+- **Hosting und Veröffentlichung** (Server, HTTPS, Weiterleitung ohne `www` → `www`, Vorlage `deploy/nginx.conf`) und
+  die **DNS-Umstellung** von www.tpm-bau.de macht TPM bzw. die Agentur nach Freigabe. Die bisherige Website bleibt
+  bis dahin online.
+- **Test auf echten Geräten** (iPhone/Safari, Android/Chrome, Windows-Laptop mit Mausrad und Trackpad), vor allem
+  Scrollen im Ablauf-Abschnitt und Foto-Upload aus der Kamera (HEIC). In der Cloud-Umgebung getestet wurde nur
+  Chromium (Desktop- und Handy-Profile).
+
+## 2. Entfernt, kann später ergänzt werden
+
+Diese Stellen standen als Platzhalter auf der Seite und wurden für den Livegang ersatzlos entfernt:
+Notdienst/Erreichbarkeit außerhalb der Bürozeiten (FAQ), Kosten für Besichtigung und Angebot (FAQ), Bürozeiten
+(Kontakt), Rahmenverträge/Reaktionszeiten (Gewerbe), Gründungsgeschichte (Über uns), offene Stellen,
+Ausbildungsbeginn und Leistungen für Mitarbeitende (Karriere; die Initiativbewerbung bleibt). Die AGB-Seite wurde
+entfernt (keine AGB vorhanden).
+
+Weiter offen, aber nicht sichtbar: ausgeschriebener Name von „WGBG“ (angezeigt wird die Kurzbezeichnung),
+Links zu TikTok und LinkedIn (ohne Adresse erscheint kein Symbol; Instagram ist eingetragen), Original-Bildzeichen
+als Vektordatei (das Bildzeichen in `public/logo.svg` ist etwa 3 % höher als auf der bisherigen Website).
+
+## 3. Zur Kenntnis bzw. Bestätigung durch TPM
+
+- **Leistungsumfänge je Gewerk** (`src/data/leistungen.ts`), insbesondere Heizung/Lüftung/Sanitär, Abdichtung in
+  Nassbereichen, Qualitätsstufen Q1–Q4.
+- **Ablauf in fünf Schritten** (Anfrage → Abstimmung → Angebot → Umsetzung → Abnahme).
+- **Kundenstimmen** („P. Morina“, „M. Ahmed“, von der bisherigen Website): weiter verwendbar?
+- Freigegeben: Auftraggeber- und Zulieferer-Logos (Zustimmung laut TPM), Handwerkskennzeichen (Zugehörigkeit laut
+  TPM), Instagram-Profil, Telefon +49 30 4699 8895, Anfragen an ballout@tpm-bau.de.
