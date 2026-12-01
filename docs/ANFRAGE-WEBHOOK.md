@@ -16,19 +16,30 @@ Anfragen annimmt und sonst nichts auslösen kann.
 
 ## Anforderungen an den Webhook
 
-- Antwortet bei Erfolg mit einem 2xx-Status. Jeder andere Status wird dem Besucher als Fehler angezeigt, zusammen
-  mit den Alternativen „Erneut senden“, „Per E-Mail senden“ und „Anrufen“.
+- Antwortet **erst nachdem die E-Mail an ballout@tpm-bau.de vom Mailserver angenommen wurde** mit Status 200 und dem
+  JSON `{"ok": true}`. Nur dann zeigt der Assistent „Anfrage gesendet“. Jede andere Antwort (anderer Status, anderer
+  Inhalt, Zeitüberschreitung) gilt als Fehler: Der Besucher sieht „Erneut senden“, „Per E-Mail senden“ und
+  „Anrufen“, seine Eingaben bleiben erhalten. Ein geöffnetes E-Mail-Programm („Per E-Mail senden“) zeigt nie
+  „Anfrage gesendet“ an.
 - **CORS**: Der Browser schickt vorher eine `OPTIONS`-Anfrage. Erlauben Sie:
   `Access-Control-Allow-Origin: https://www.tpm-bau.de`, `Access-Control-Allow-Methods: POST, OPTIONS`,
   `Access-Control-Allow-Headers: Content-Type, Accept`.
 - Muss Anfragen bis ca. **10 MB** annehmen (6 Fotos à max. 1600 px als JPEG, Base64).
 - Antwortzeit unter 30 Sekunden, sonst bricht der Assistent ab und zeigt einen Hinweis.
 
-In **n8n** zum Beispiel: Knoten „Webhook“ (POST, Response: „Immediately“, unter Options „Allowed Origins (CORS)“
-`https://www.tpm-bau.de` eintragen), danach Fotos aus `fotos[].dataUrl` in Binärdaten umwandeln und per E-Mail an
-**ballout@tpm-bau.de** schicken (Empfänger der Anfragen, gleich wie bei „Per E-Mail senden“; `firma.anfrageEmail` in
-`src/data/firma.ts`). Als „Antwort an“ (Reply-To) `kontakt.email` setzen, damit eine Antwort direkt an den Kunden geht.
-info@tpm-bau.de bleibt die allgemeine Kontaktadresse der Website.
+In **n8n** zum Beispiel (Reihenfolge wichtig, damit die Erfolgsmeldung erst nach dem Versand erscheint):
+
+1. **Webhook**: Methode POST, Pfad z. B. `tpm-anfrage`, *Respond*: „Using 'Respond to Webhook' Node“, unter Options
+   „Allowed Origins (CORS)“ `https://www.tpm-bau.de`.
+2. **Code**: Fotos aus `fotos[].dataUrl` in Binärdaten umwandeln (Anhänge), Text der E-Mail aus allen Angaben bauen.
+3. **Send Email** (SMTP-Zugang eines TPM-Postfachs): An **ballout@tpm-bau.de** (Empfänger der Anfragen, gleich wie bei
+   „Per E-Mail senden“; `firma.anfrageEmail` in `src/data/firma.ts`), Antwort an (Reply-To) `kontakt.email`, damit eine
+   Antwort direkt an den Kunden geht, Fotos als Anhang.
+4. **Respond to Webhook** nach dem Versand: Status 200, Body `{"ok": true}`. Im Fehlerzweig (Send Email → *On Error*:
+   „Continue (using error output)“) **Respond to Webhook** mit Status 502 und `{"ok": false}`.
+
+info@tpm-bau.de bleibt die allgemeine Kontaktadresse der Website. Nach dem Aktivieren die Produktions-URL des Webhooks
+in `.env` (`PUBLIC_ANFRAGE_WEBHOOK_URL`) und in `deploy/nginx.conf` (`connect-src`) eintragen und neu bauen.
 
 ## Spamschutz (ohne reCAPTCHA)
 
@@ -83,7 +94,7 @@ Mögliche Werte: `kundentyp` = `privat` | `gewerbe` · `dringlichkeit` = `akut` 
 
 ## Test
 
-`npm run test:anfrage` baut eine Testversion mit einem lokalen Mock-Webhook und prüft 54 Fälle: Validierung in
+`npm run test:anfrage` baut eine Testversion mit einem lokalen Mock-Webhook und prüft 60 Fälle: Validierung in
 jedem Schritt, Foto-Fehler (Format, Größe, defekte Datei, mehr als 6), Serverfehler 500, Netzwerkabbruch,
-erfolgreichen Versand inklusive JSON-Inhalt, Honeypot, Zeitprüfung, Vorbelegung, Gewerbe-Pflichtfeld und Betrieb
+Antwort 200 ohne Bestätigung, erfolgreichen Versand inklusive JSON-Inhalt, Honeypot, Zeitprüfung, Vorbelegung, Gewerbe-Pflichtfeld und Betrieb
 ohne Webhook-URL.

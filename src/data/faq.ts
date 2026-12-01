@@ -1,4 +1,4 @@
-// Häufige Fragen. Antworten enthalten nur gesicherte Angaben; Offenes ist als PLATZHALTER markiert.
+// Häufige Fragen. Antworten enthalten nur gesicherte Angaben; Fragen ohne gesicherte Antwort stehen hier nicht.
 
 export interface Frage {
   frage: string;
@@ -29,8 +29,7 @@ export const faqGruppen: { titel: string; fragen: Frage[] }[] = [
       {
         frage: 'Helfen Sie auch bei Notfällen, zum Beispiel einem Wasserschaden?',
         antwort:
-          'Rufen Sie uns bei einem akuten Problem am besten direkt an: +49 30 4699 8895. Wir prüfen dann, wie schnell wir helfen können. [PLATZHALTER: Angaben zu Notdienst und Erreichbarkeit außerhalb der Bürozeiten]',
-        offen: true,
+          'Rufen Sie uns bei einem akuten Problem am besten direkt an: +49 30 4699 8895. Wir prüfen dann, wie schnell wir helfen können.',
       },
     ],
   },
@@ -46,11 +45,6 @@ export const faqGruppen: { titel: string; fragen: Frage[] }[] = [
         frage: 'Was kostet mein Vorhaben?',
         antwort:
           'Das hängt vom Umfang, vom Zustand vor Ort und von den gewünschten Materialien ab. Pauschale Preise nennen wir deshalb nicht. Nach der Abstimmung erhalten Sie ein Angebot für Ihr konkretes Vorhaben.',
-      },
-      {
-        frage: 'Ist ein Besichtigungstermin oder das Angebot kostenlos?',
-        antwort: '[PLATZHALTER: Angaben zu Kosten für Besichtigung und Angebotserstellung]',
-        offen: true,
       },
       {
         frage: 'Warum soll ich Fotos mitschicken?',
@@ -70,8 +64,7 @@ export const faqGruppen: { titel: string; fragen: Frage[] }[] = [
       {
         frage: 'In welchem Gebiet sind Sie tätig?',
         antwort:
-          'Unser Sitz ist in Berlin-Schöneberg, am Gustav-Müller-Platz 3. [PLATZHALTER: genaues Einsatzgebiet, z. B. Berlin und Umland]',
-        offen: true,
+          'Unser Sitz ist in Berlin-Schöneberg, am Gustav-Müller-Platz 3. Unsere Baustellen liegen in Berlin und Brandenburg.',
       },
       {
         frage: 'Ist die TPM Bau GmbH ein eingetragener Betrieb?',

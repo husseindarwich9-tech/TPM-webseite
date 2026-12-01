@@ -1,10 +1,10 @@
 ---
 import LegalPage from '../components/LegalPage.astro';
 import { firma } from '../data/firma';
-const ph = (t: string) => `[PLATZHALTER: ${t}]`;
-// Entwurf auf Grundlage der bisherigen Datenschutzerklärung (Stand 14.01.2026), abgeglichen mit dem Code des
-// Anfrage-Assistenten (src/components/AnfrageAssistent.astro, src/scripts/anfrage.ts). Dienstleister erst nennen,
-// wenn TPM den Einsatz im Produktionsbetrieb bestätigt hat.
+// Grundlage: bisherige Datenschutzerklärung (Stand 14.01.2026), abgeglichen mit dem Code des Anfrage-Assistenten
+// (src/components/AnfrageAssistent.astro, src/scripts/anfrage.ts). Dienstleister stehen als Kategorien von Empfängern
+// (Art. 13 Abs. 1 lit. e DSGVO), solange TPM die Anbieter nicht bestätigt hat; IONOS wird nicht genannt, weil nicht
+// belegt ist, dass TPM IONOS für die neue Website oder die Postfächer nutzt. Offene Angaben: docs/OFFENE-PUNKTE.md.
 ---
 <LegalPage title="Datenschutz" description="Datenschutzerklärung der TPM Bau GmbH: welche Daten wir verarbeiten, wenn Sie unsere Website besuchen oder eine Anfrage stellen." path="/datenschutz/" blatt="R2">
   <h2>1. Verantwortlicher</h2>
@@ -14,7 +14,6 @@ const ph = (t: string) => `[PLATZHALTER: ${t}]`;
     Vertreten durch den Geschäftsführer {firma.geschaeftsfuehrer}<br />
     E-Mail: <a href={firma.emailHref}>{firma.email}</a>
   </p>
-  <p>Datenschutzbeauftragter: <span class="placeholder-text">{ph('Name und Kontakt, falls ein Datenschutzbeauftragter benannt ist – sonst Absatz streichen')}</span></p>
 
   <h2>2. Allgemeine Hinweise</h2>
   <p>
@@ -25,9 +24,8 @@ const ph = (t: string) => `[PLATZHALTER: ${t}]`;
 
   <h2>3. Hosting und Bereitstellung der Website</h2>
   <p>
-    Unsere Website wird bei <span class="placeholder-text">{ph('Hosting-Anbieter der neuen Website mit Anschrift – IONOS nur nennen, wenn TPM dort weiter hostet')}</span>
-    betrieben. Zur technischen Bereitstellung und Sicherheit der Website verarbeitet der Anbieter in unserem Auftrag Daten, die
-    beim Aufruf der Seiten automatisch anfallen (Server-Logdateien):
+    Unsere Website wird bei einem Hosting-Dienstleister betrieben, der sie in unserem Auftrag bereitstellt. Beim Aufruf der Seiten
+    fallen dabei automatisch folgende Daten an, die in Server-Logdateien gespeichert werden:
   </p>
   <ul>
     <li>IP-Adresse,</li>
@@ -41,9 +39,8 @@ const ph = (t: string) => `[PLATZHALTER: ${t}]`;
     <strong>Zweck:</strong> sicherer und stabiler Betrieb der Website, technische Administration, Fehleranalyse und IT-Sicherheit.<br />
     <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der sicheren und zuverlässigen
     Bereitstellung der Website).<br />
-    <strong>Speicherdauer:</strong> Die Logdateien werden nach <span class="placeholder-text">{ph('Frist, z. B. 14 Tagen')}</span>
-    gelöscht oder anonymisiert.<br />
-    Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung <span class="placeholder-text">{ph('bitte bestätigen')}</span>.
+    <strong>Speicherdauer:</strong> Die Daten werden nur so lange gespeichert, wie es für diese Zwecke erforderlich ist, und danach
+    gelöscht oder anonymisiert.
   </p>
 
   <h2>4. Anfrage-Assistent</h2>
@@ -65,19 +62,18 @@ const ph = (t: string) => `[PLATZHALTER: ${t}]`;
     zusätzlichen personenbezogenen Daten erhoben und keine Dienste Dritter (etwa reCAPTCHA) eingesetzt.
   </p>
   <p>
-    <strong>Versand:</strong> Beim Absenden werden Ihre Angaben einschließlich der Fotos verschlüsselt (HTTPS) an
-    <span class="placeholder-text">{ph('Empfänger der Anfrage: Betreiber und Standort des Webhook-Servers – n8n oder andere Dienste erst nach bestätigtem Produktionsbetrieb nennen')}</span>
-    übertragen und von dort an <span class="placeholder-text">{ph('Weiterleitung an das Postfach ballout@tpm-bau.de beim E-Mail-Dienst …')}</span>
-    weitergeleitet. Ist der Online-Versand nicht verfügbar, können Sie Ihre Anfrage über „Per E-Mail senden“ mit Ihrem eigenen
-    E-Mail-Programm an ballout@tpm-bau.de verschicken; Fotos hängen Sie dann selbst an, und es gilt Abschnitt 5.
+    <strong>Versand:</strong> Beim Absenden werden Ihre Angaben einschließlich der Fotos verschlüsselt (HTTPS) an einen Dienstleister
+    übertragen, der Anfragen für uns entgegennimmt und per E-Mail an unser Postfach ballout@tpm-bau.de weiterleitet. Ist der
+    Online-Versand nicht verfügbar, können Sie Ihre Anfrage über „Per E-Mail senden“ mit Ihrem eigenen E-Mail-Programm an
+    ballout@tpm-bau.de verschicken; Fotos hängen Sie dann selbst an, und es gilt Abschnitt 5.
   </p>
   <p>
     <strong>Zweck:</strong> Bearbeitung Ihrer Anfrage, Rückmeldung, gegebenenfalls Besichtigung, Angebotserstellung und
     Terminabstimmung.<br />
     <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen auf Ihre Anfrage) sowie Ihre Einwilligung
     nach Art. 6 Abs. 1 lit. a DSGVO, die Sie vor dem Absenden erteilen und jederzeit mit Wirkung für die Zukunft widerrufen können.<br />
-    <strong>Speicherdauer:</strong> Wir speichern Ihre Angaben so lange, wie es zur Bearbeitung Ihrer Anfrage erforderlich ist
-    <span class="placeholder-text">{ph('konkrete Frist, z. B. Löschung nach … Monaten ohne Auftrag')}</span>. Danach werden sie gelöscht,
+    <strong>Speicherdauer:</strong> Wir speichern Ihre Angaben so lange, wie es zur Bearbeitung Ihrer Anfrage erforderlich ist.
+    Danach werden sie gelöscht,
     sofern keine gesetzlichen Aufbewahrungspflichten bestehen oder die weitere Speicherung zur Geltendmachung oder Abwehr von
     Ansprüchen notwendig ist. Kommt ein Auftrag zustande, gelten die gesetzlichen Aufbewahrungsfristen.
   </p>
@@ -86,14 +82,14 @@ const ph = (t: string) => `[PLATZHALTER: ${t}]`;
   <p>
     Wenn Sie uns per E-Mail oder Telefon kontaktieren, verarbeiten wir Ihre Angaben, um Ihr Anliegen zu bearbeiten und uns bei Ihnen
     zurückzumelden (Art. 6 Abs. 1 lit. b DSGVO bei einem konkreten Vorhaben oder Angebot, sonst Art. 6 Abs. 1 lit. f DSGVO).
-    E-Mails an uns werden bei <span class="placeholder-text">{ph('E-Mail-Dienst für info@tpm-bau.de und ballout@tpm-bau.de – IONOS nur nennen, wenn TPM dort weiter die Postfächer betreibt')}</span>
-    verarbeitet. Für die Speicherdauer gilt Abschnitt 4 entsprechend.
+    E-Mails an uns werden bei unserem E-Mail-Dienstleister empfangen und gespeichert. Für die Speicherdauer gilt Abschnitt 4
+    entsprechend.
   </p>
 
   <h2>6. Cookies und Tracking</h2>
   <p>
     Diese Website setzt keine Cookies und verwendet keine Analyse-, Tracking- oder Marketing-Dienste (etwa Google Analytics oder Meta
-    Pixel). Schriften und Programmbibliotheken werden von unserem eigenen Server geladen, nicht von Drittanbietern.
+    Pixel). Schriften und Programmbibliotheken werden vom Server dieser Website geladen, nicht von Drittanbietern.
   </p>
 
   <h2>7. Empfänger und Auftragsverarbeitung</h2>
@@ -104,7 +100,8 @@ const ph = (t: string) => `[PLATZHALTER: ${t}]`;
     <li>oder wenn wir Dienstleister einsetzen, die Daten in unserem Auftrag verarbeiten (Hosting, Annahme der Anfragen, E-Mail).</li>
   </ul>
   <p>
-    Eingesetzte Auftragsverarbeiter: <span class="placeholder-text">{ph('Liste der Dienstleister mit Sitz, jeweils mit bestätigtem Vertrag zur Auftragsverarbeitung; Angabe zu Übermittlungen in Drittländer, falls zutreffend')}</span>
+    Empfänger sind danach Dienstleister für das Hosting der Website, für die Annahme und Weiterleitung von Anfragen und für den
+    E-Mail-Empfang. Sie verarbeiten die Daten nur zu den in dieser Erklärung genannten Zwecken.
   </p>
 
   <h2>8. Externe Links</h2>
@@ -136,6 +133,6 @@ const ph = (t: string) => `[PLATZHALTER: ${t}]`;
   <h2>11. Aktualität</h2>
   <p>
     Wir passen diese Datenschutzerklärung an, wenn sich unsere Website oder rechtliche Vorgaben ändern.
-    Stand: <span class="placeholder-text">{ph('Datum der Freigabe')}</span>
+    Stand: Dezember 2026
   </p>
 </LegalPage>

@@ -38,6 +38,8 @@ const hook = http.createServer((req, res) => {
     if (mode === 'down') return req.socket.destroy();
     received.push(JSON.parse(body));
     if (mode === '500') return res.writeHead(500, cors).end('kaputt');
+    // 200, aber ohne Bestätigung (z. B. HTML-Seite einer falsch eingestellten Weiterleitung)
+    if (mode === 'html200') return res.writeHead(200, { ...cors, 'Content-Type': 'text/html' }).end('<html><body>OK</body></html>');
     res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }).end('{"ok":true}');
   });
 });
@@ -204,6 +206,13 @@ console.log('\n1 · Validierung in jedem Schritt');
   await page.click('[data-wz-submit]');
   await page.waitForFunction(() => document.querySelector('[data-wz-submit-label]').textContent === 'Anfrage senden');
   check(await page.isVisible('[data-wz-send-error]'), 'Netzwerkabbruch: Fehlermeldung sichtbar');
+
+  /* 3b · 200 ohne Bestätigung des Versanddienstes */
+  mode = 'html200';
+  await page.click('[data-wz-submit]');
+  await page.waitForFunction(() => document.querySelector('[data-wz-submit-label]').textContent === 'Anfrage senden');
+  check(await page.isVisible('[data-wz-send-error]') && !(await page.isVisible('[data-wz-done]')), 'Antwort 200 ohne {"ok":true}: keine Erfolgsmeldung, Fehlermeldung sichtbar');
+  check((await page.inputValue('#wz-name')) === 'Erika Mustermann' && (await page.inputValue('#wz-email')) === 'erika@beispiel.de', 'Antwort 200 ohne Bestätigung: Eingaben bleiben erhalten');
 
   /* 4 · Erfolg */
   mode = 'ok';

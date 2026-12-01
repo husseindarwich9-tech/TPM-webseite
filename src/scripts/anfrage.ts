@@ -373,6 +373,11 @@ function initWizard(root: HTMLElement) {
         signal: ctrl.signal,
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      // Erfolg nur, wenn der Versanddienst die Annahme ausdrücklich bestätigt ({"ok": true}, gesendet erst nachdem die
+      // E-Mail an ballout@tpm-bau.de vom Mailserver angenommen wurde). Eine andere 2xx-Antwort (z. B. eine HTML-Seite
+      // einer falsch eingestellten Weiterleitung) zählt nicht als Versand: Die Eingaben bleiben dann erhalten.
+      const antwort = await res.json().catch(() => null);
+      if (!antwort || antwort.ok !== true) throw new Error('Versand nicht bestätigt');
       showDone();
     } catch (err) {
       const abgebrochen = (err as Error).name === 'AbortError';

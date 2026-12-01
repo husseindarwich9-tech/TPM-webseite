@@ -16,10 +16,6 @@ const crumbs = [{ href: path, label: title }];
   <PageHero blatt={blatt} kicker="Rechtliches" title={title} crumbs={crumbs} compact />
   <section class="section section--tight">
     <div class="wrap legal">
-      <div class="legal__note" role="note">
-        <strong>Hinweis:</strong> Diese Seite enthält Platzhalter. Die rechtlichen Angaben müssen vor der Veröffentlichung
-        von TPM bzw. einer fachkundigen Stelle geprüft und vervollständigt werden.
-      </div>
       <div class="prose legal__body">
         <slot />
       </div>
@@ -31,12 +27,6 @@ const crumbs = [{ href: path, label: title }];
   .legal {
     display: grid;
     gap: 2.5rem;
-  }
-  .legal__note {
-    padding: 1rem 1.25rem;
-    border-left: 3px solid var(--blue);
-    background: rgba(26, 99, 176, 0.07);
-    max-width: 70ch;
   }
   .legal__body :global(h2) {
     /* auf schmalen Bildschirmen etwas kleiner, damit lange Wörter („Berufshaftpflichtversicherung“) ganz bleiben */

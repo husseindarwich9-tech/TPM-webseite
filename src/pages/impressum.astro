@@ -1,9 +1,10 @@
 ---
 import LegalPage from '../components/LegalPage.astro';
 import { firma } from '../data/firma';
-const ph = (t: string) => `[PLATZHALTER: ${t}]`;
-// Kein Absatz zur EU-Online-Streitbeilegungsplattform (veraltet, nicht übernommen).
-// Hinweis zur Verbraucherschlichtung erst aufnehmen, wenn die für TPM zutreffenden Angaben geklärt sind.
+// Nur belegte Angaben (bisheriges Impressum, Firmendaten, Bestätigungen von TPM). Nicht aufgenommen:
+// – Absatz zur EU-Online-Streitbeilegungsplattform: Die Plattform wurde zum 20.07.2025 eingestellt.
+// – USt-IdNr., Eintragung in die Handwerksrolle mit Berufsbezeichnung, Hinweis zur Verbraucherschlichtung:
+//   Werte liegen noch nicht vor, siehe docs/OFFENE-PUNKTE.md (vor dem Livegang von TPM zu bestätigen).
 ---
 <LegalPage title="Impressum" description="Impressum der TPM Bau GmbH, Gustav-Müller-Platz 3, 10829 Berlin. Geschäftsführer: Onur Bayram." path="/impressum/" blatt="R1">
   <h2>Angaben gemäß § 5 DDG</h2>
@@ -19,9 +20,7 @@ const ph = (t: string) => `[PLATZHALTER: ${t}]`;
 
   <h2>Kontakt</h2>
   <p>
-    {/* Nummer aus dem bisherigen Impressum; die übrige Website und die E-Mail-Signatur nennen eine andere Nummer */}
-    Telefon: <a href="tel:+493036429961">030 364 299 61</a>
-    <span class="placeholder-text">{ph(`Telefonnummer bestätigen – Website und E-Mail-Signatur nennen ${firma.telefon}`)}</span><br />
+    Telefon: <a href={firma.telefonHref}>{firma.telefon}</a><br />
     E-Mail: <a href={firma.emailHref}>{firma.email}</a>
   </p>
 
@@ -31,27 +30,16 @@ const ph = (t: string) => `[PLATZHALTER: ${t}]`;
     Registernummer: HRB 235870 B
   </p>
 
-  <h2>Umsatzsteuer-ID</h2>
-  <p>
-    Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz:
-    <span class="placeholder-text">{ph('USt-IdNr. aus der E-Mail-Signatur – von TPM zu bestätigen')}</span>
-  </p>
-
   <h2>Berufsrechtliche Angaben</h2>
   <p>
     Zuständige Kammer: Handwerkskammer Berlin<br />
-    Eintragung in die Handwerksrolle: <span class="placeholder-text">{ph('Gewerke und Betriebsnummer laut Handwerksrolle')}</span><br />
-    Berufsbezeichnung und Staat der Verleihung: <span class="placeholder-text">{ph('z. B. Meistertitel, verliehen in Deutschland')}</span><br />
     Berufsrechtliche Regelungen: Handwerksordnung (HwO), abrufbar unter
     <a href="https://www.gesetze-im-internet.de/hwo/" rel="noopener" target="_blank">gesetze-im-internet.de</a>
   </p>
 
-  <h2>Berufshaftpflichtversicherung</h2>
-  <p><span class="placeholder-text">{ph('Name und Sitz des Versicherers, räumlicher Geltungsbereich – nur falls zutreffend')}</span></p>
-
-  <h2>Verantwortlich für den Inhalt</h2>
-  <p>{firma.geschaeftsfuehrer}, Anschrift wie oben <span class="placeholder-text">{ph('bitte bestätigen')}</span></p>
-
   <h2>Bildnachweise</h2>
-  <p>Alle Zeichnungen und Grafiken auf dieser Website wurden eigens für die TPM Bau GmbH erstellt. Fotos stammen von der TPM Bau GmbH.</p>
+  <p>
+    Die Zeichnungen und Grafiken auf dieser Website wurden eigens für die TPM Bau GmbH erstellt. Die gezeigten Firmen- und
+    Verbandslogos sind Marken der jeweiligen Inhaber. Fotos stammen von der TPM Bau GmbH.
+  </p>
 </LegalPage>

@@ -102,7 +102,7 @@ for (const f of seiten.sort()) {
   const treffer = [...main.matchAll(/\[PLATZHALTER:\s*([^\]]*)\]/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
   if (!treffer.length) continue;
   anzahl += treffer.length;
-  const pflicht = /impressum|datenschutz|agb/.test(f);
+  const pflicht = /impressum|datenschutz/.test(f);
   const text = `${route(f)}: ${treffer.length} Platzhalter – ${[...new Set(treffer)].slice(0, 3).join('; ').slice(0, 160)}`;
   // Rechtstexte sind Pflicht; die übrigen Platzhalter sind sichtbar und wirken unfertig
   blocker.push((pflicht ? 'Rechtstext ' : 'Inhalt ') + text);

@@ -24,7 +24,6 @@ export const firma = {
   url: 'https://www.tpm-bau.de',
   osmUrl:
     'https://www.openstreetmap.org/search?query=Gustav-M%C3%BCller-Platz%203%2C%2010829%20Berlin',
-  oeffnungszeiten: '[PLATZHALTER: Erreichbarkeit / Bürozeiten]',
   mitgliedschaften: ['Handwerkskammer Berlin', 'BG BAU'],
   // Profil-Links fehlen noch. Solange url = null ist, wird kein Link ausgegeben.
   social: [

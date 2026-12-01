@@ -60,7 +60,7 @@ verfügbar“ (Apache/LiteSpeed). Passwortschutz bei Hostinger: hPanel → Erwei
 | `/gewerbe/` | Gewerbekunden & Hausverwaltungen |
 | `/ueber-uns/`, `/partner/`, `/karriere/`, `/faq/`, `/kontakt/` | Unternehmen |
 | `/anfrage/` | Anfrage-Assistent (auch auf `/kontakt/` eingebettet) |
-| `/impressum/`, `/datenschutz/`, `/agb/` | Rechtliches (mit markierten Platzhaltern) |
+| `/impressum/`, `/datenschutz/` | Rechtliches |
 | `/404.html` | Fehlerseite |
 
 ## Inhalte ändern
@@ -86,7 +86,7 @@ Leistung erscheinen automatisch, wenn sie `leistung-<slug>.jpg` heißen.
 ## Veröffentlichen auf dem Hetzner-Server
 
 > **Erst veröffentlichen, wenn `npm run check:livegang` ohne Hindernisse durchläuft.** Stand jetzt fehlen noch der
-> Anfrage-Versand (Webhook), die Rechtstexte (Impressum, Datenschutz, AGB) und weitere Inhalte von TPM,
+> Anfrage-Versand (Webhook), die von TPM zu bestätigenden Rechtsangaben und die Projektfotos,
 > siehe [`docs/OFFENE-PUNKTE.md`](docs/OFFENE-PUNKTE.md).
 
 Die Seite besteht nach `npm run build` nur aus statischen Dateien in `dist/`. Ein Webserver wie nginx genügt.
@@ -107,7 +107,7 @@ Anfrage-Webhooks eintragen.
 |---|---|
 | `npm run check` | Typprüfung des gesamten Codes (`astro check`), muss ohne Fehler durchlaufen |
 | `npm run check:livegang` | **Vor jedem Livegang** (nach `npm run build`): bricht ab, solange Webhook-Adresse, nginx-Eintrag, Rechtstexte oder andere Platzhalter fehlen, und listet alles auf |
-| `npm run test:anfrage` | End-to-End-Test des Anfrage-Assistenten mit Mock-Webhook (54 Prüfungen inkl. Fehlerfällen) |
+| `npm run test:anfrage` | End-to-End-Test des Anfrage-Assistenten mit Mock-Webhook (Prüfungen inkl. Fehlerfällen) |
 | `npm run test:anfrage:handy` | Derselbe Test als Handy mit Touchscreen (Auswahl per Fingertipp) |
 | `npm run test:handy` | Handy-Test (`npm run serve` muss laufen): alle Seiten auf fünf Handygrößen, Menü (auch nach dem Scrollen), Leiste, Wischen bei gedrosselter CPU, Drehen, Hoch-/Runterwischen, „Zurück“ |
 | `npm run test:vorschau` | Test der Vorschau-Datei (nach `npm run vorschau`): eingeschleuster Code, fremde Nachrichten, Adressen, Datenschutzfenster (Fokus, Escape), Formularentwurf |
