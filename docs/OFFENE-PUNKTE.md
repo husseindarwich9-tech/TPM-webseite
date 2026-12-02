@@ -24,19 +24,21 @@ Projektfotos je Leistung sind optional (`bilder-vom-kunden/leistung-<slug>.jpg`,
 
 ### 1.2 Anfrageversand an ballout@tpm-bau.de
 
-Stand: **nicht eingerichtet.** Der Anfrage-Assistent ist fertig und getestet (an einem lokalen Testempfänger), es gibt
-aber noch keinen Versanddienst für TPM. Im angebundenen n8n (Hostinger) gibt es weder einen TPM-Workflow noch einen
-Mailzugang von TPM; die dort vorhandenen Zugänge gehören zu anderen Projekten und werden für TPM nicht verwendet.
+Stand: **vorbereitet, Zugang fehlt.** Der Versand läuft über die Cloudflare Pages Function `functions/api/anfrage.js`
+direkt über das one.com-Postfach (SMTP, `send.one.com:465`), ohne n8n. Absender und Empfänger: ballout@tpm-bau.de,
+Reply-To: E-Mail des Kunden. „Anfrage gesendet“ erscheint erst, wenn der Mailserver die Nachricht angenommen hat.
+Getestet mit einem lokalen Test-Mailserver (Node und Cloudflare-Laufzeit workerd), nicht mit dem echten Postfach.
 
-Benötigt:
-1. **Absender-Postfach von TPM mit SMTP-Zugang** (z. B. ballout@tpm-bau.de selbst oder ein eigenes Absenderpostfach)
-   und die Entscheidung, **wer den Webhook betreibt** (z. B. n8n auf eigenem Server).
-2. Workflow nach `docs/ANFRAGE-WEBHOOK.md` einrichten: Mail an ballout@tpm-bau.de mit allen Angaben und Fotos als
-   Anhang, Reply-To = E-Mail des Kunden, **Antwort `{"ok": true}` erst nach dem Versand**.
-3. Produktions-URL in `.env` (`PUBLIC_ANFRAGE_WEBHOOK_URL`) und in `deploy/nginx.conf` (`connect-src`) eintragen,
-   neu bauen.
-4. **Echte Testanfrage** über die Website senden und den **Eingang im Postfach ballout@tpm-bau.de bestätigen**
-   (mit Foto). Erst damit ist der Versand abgenommen.
+Benötigt (Details und genaue Schritte: `docs/ANFRAGE-VERSAND.md`):
+1. **Zugang hinterlegen** (zuständige Person): im Cloudflare-Pages-Projekt der Vorschau (`tpm-bau-vorschau`) unter
+   *Einstellungen → Variablen und Geheimnisse → Produktion* die Secrets `SMTP_BENUTZER` (= ballout@tpm-bau.de) und
+   `SMTP_PASSWORT` (Passwort des Postfachs bei one.com) anlegen, neu bereitstellen, `/api/anfrage` zeigt dann
+   „Zugang hinterlegt“.
+2. **Testanfrage** in der Vorschau mit Foto senden und den **Eingang im Postfach ballout@tpm-bau.de bestätigen**
+   (Angaben, Anhang, Reply-To, kein Spam). Erst damit ist der Versand abgenommen.
+3. Erst danach die Live-Domain auf das Pages-Projekt umstellen (dort dieselben Secrets hinterlegen, Test wiederholen).
+4. Rechenzeit: Im kostenlosen Cloudflare-Tarif (10 ms je Aufruf) können Anfragen mit sechs großen Fotos die Grenze
+   erreichen; bei Fehlern in den Function-Protokollen den Tarif Workers Paid buchen.
 
 ### 1.3 Rechtliche Angaben, die nur TPM liefern kann
 
@@ -54,11 +56,14 @@ Es fehlen:
 
 **Datenschutz** (`src/pages/datenschutz.astro`) ist ohne Platzhalter, nennt Dienstleister aber nur als Kategorien.
 Vor dem Livegang bestätigen und dann konkret eintragen:
-- **Hosting-Anbieter** der neuen Website (geplant laut Projekt: eigener Server bei Hetzner; nicht bestätigt).
-  IONOS nur nennen, wenn TPM dort tatsächlich hostet.
-- **Betreiber des Webhooks** (Annahme der Anfragen inkl. Fotos) und **E-Mail-Dienst** für info@ und ballout@
-  (IONOS nur, wenn die Postfächer dort liegen; aus dieser Umgebung nicht prüfbar).
-- **Verträge zur Auftragsverarbeitung** mit diesen Dienstleistern; Übermittlung in Drittländer, falls zutreffend.
+- **Hosting und Annahme der Anfragen:** jetzt **Cloudflare Pages** (Cloudflare, Inc., USA) einschließlich der Pages
+  Function, die jede Anfrage samt Fotos verarbeitet. Konkret nennen; Übermittlung in ein Drittland (USA, z. B. auf
+  Grundlage des EU-US Data Privacy Framework bzw. der Standardvertragsklauseln) und den Vertrag zur
+  Auftragsverarbeitung (Cloudflare Data Processing Addendum) prüfen.
+- **E-Mail-Dienst:** **one.com** (Postfach ballout@tpm-bau.de, Versand über send.one.com). Konkret nennen,
+  Vertrag zur Auftragsverarbeitung mit one.com prüfen. IONOS nicht nennen, solange TPM dort nichts betreibt.
+- Die Datenschutzerklärung beschreibt diese Empfänger bisher nur als Kategorien; sie wurde bei der Umstellung des
+  Versands bewusst nicht geändert und muss vor dem Livegang ergänzt werden.
 - **Datenschutzbeauftragter**, falls TPM einen benennen muss bzw. benannt hat.
 - Konkrete **Speicherfristen** (optional; derzeit „so lange wie erforderlich“ wie in der bisherigen Erklärung).
 
@@ -66,9 +71,11 @@ Empfehlung: Impressum und Datenschutzerklärung vor dem Livegang fachkundig prü
 
 ### 1.4 Betrieb
 
-- **Hosting und Veröffentlichung** (Server, HTTPS, Weiterleitung ohne `www` → `www`, Vorlage `deploy/nginx.conf`) und
-  die **DNS-Umstellung** von www.tpm-bau.de macht TPM bzw. die Agentur nach Freigabe. Die bisherige Website bleibt
-  bis dahin online.
+- **Veröffentlichung auf Cloudflare Pages** und die **DNS-Umstellung** von www.tpm-bau.de (inkl. Weiterleitung ohne
+  `www` → `www`) macht TPM bzw. die Agentur nach der erfolgreichen Testanfrage. Die bisherige Website bleibt bis dahin
+  online.
+- **Sicherheits-Header auf Cloudflare Pages:** Die Content-Security-Policy und die übrigen Header stehen bisher nur in
+  der nginx-Vorlage (`deploy/nginx.conf`); für Cloudflare Pages wäre dafür eine Datei `public/_headers` nötig.
 - **Test auf echten Geräten** (iPhone/Safari, Android/Chrome, Windows-Laptop mit Mausrad und Trackpad), vor allem
   Scrollen im Ablauf-Abschnitt und Foto-Upload aus der Kamera (HEIC). In der Cloud-Umgebung getestet wurde nur
   Chromium (Desktop- und Handy-Profile).

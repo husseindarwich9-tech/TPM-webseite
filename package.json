@@ -13,6 +13,7 @@
     "check:livegang": "node scripts/check-livegang.mjs",
     "test:anfrage": "node scripts/test-anfrage.mjs",
     "test:anfrage:handy": "HANDY=1 node scripts/test-anfrage.mjs",
+    "test:versand": "node scripts/test-versand.mjs",
     "test:handy": "node scripts/test-handy.mjs",
     "test:vorschau": "node scripts/test-vorschau.mjs",
     "test:livegang": "node scripts/test-livegang.mjs",

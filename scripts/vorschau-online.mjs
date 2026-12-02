@@ -42,7 +42,10 @@ const pruefsumme = crypto.createHash('sha256').update(salz + NUTZER + ':' + pass
 fs.rmSync(ZIEL, { recursive: true, force: true });
 fs.cpSync(QUELLE, path.join(ZIEL, 'public'), { recursive: true });
 fs.rmSync(path.join(ZIEL, 'public', '.htaccess'), { force: true });
-fs.mkdirSync(path.join(ZIEL, 'functions'), { recursive: true });
+fs.mkdirSync(path.join(ZIEL, 'functions', 'api'), { recursive: true });
+// Anfrage-Versand: dieselbe Pages Function wie auf der späteren Live-Seite (Versand über das one.com-Postfach).
+// Der Zugangsschutz (_middleware.js) gilt auch für /api/anfrage; der Browser sendet die Anmeldung automatisch mit.
+fs.copyFileSync('functions/api/anfrage.js', path.join(ZIEL, 'functions', 'api', 'anfrage.js'));
 fs.writeFileSync(
   path.join(ZIEL, 'functions', '_middleware.js'),
   `// Zugangsschutz der Vorschau: Basic Auth und Ablaufdatum. Läuft auf dem Server, nicht im Browser.
@@ -101,6 +104,11 @@ console.log(`  Adresse:    https://${PROJEKT}.pages.dev  (nach dem Hochladen)`);
 console.log(`  Benutzer:   ${NUTZER}`);
 console.log(`  Passwort:   ${passwort}`);
 console.log(`  Gültig bis: ${bisZeit.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}, danach „Vorschau abgelaufen“`);
+console.log('');
+console.log('Anfrage-Versand (einmalig je Pages-Projekt, durch die zuständige Person, siehe docs/ANFRAGE-VERSAND.md):');
+console.log(`  Cloudflare → Workers & Pages → ${PROJEKT} → Einstellungen → Variablen und Geheimnisse → Produktion:`);
+console.log('  Secret SMTP_BENUTZER = ballout@tpm-bau.de, Secret SMTP_PASSWORT = Passwort des one.com-Postfachs,');
+console.log(`  danach neu bereitstellen. Prüfen: https://${PROJEKT}.pages.dev/api/anfrage zeigt „Zugang hinterlegt“.`);
 
 if (process.argv.includes('--deploy')) {
   execFileSync('npx', ['--yes', 'wrangler@4.154.0', 'pages', 'deploy', 'public', '--project-name', PROJEKT, '--branch', 'main', '--commit-dirty=true'], {

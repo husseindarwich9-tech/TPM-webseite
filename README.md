@@ -2,12 +2,12 @@
 
 Neue Webseite der TPM Bau GmbH (Berlin), Version 4. Statisch generiert mit [Astro](https://astro.build), Animationen
 mit GSAP (ScrollTrigger) und einzelnen Komponenten aus [React Bits](https://github.com/DavidHDev/react-bits).
-Keine Cookies, kein Tracking, keine externen Dienste, Schriften lokal.
+Keine Cookies, kein Tracking, Schriften lokal. Anfragen verschickt eine Cloudflare Pages Function über das one.com-Postfach.
 
 - **Designidee:** [`docs/PLAN.md`](docs/PLAN.md)
 - **Offene Punkte / Platzhalter:** [`docs/OFFENE-PUNKTE.md`](docs/OFFENE-PUNKTE.md)
 - **Bildquellen und Lizenzen:** [`docs/BILDQUELLEN.md`](docs/BILDQUELLEN.md)
-- **Anfrage-Assistent und Webhook:** [`docs/ANFRAGE-WEBHOOK.md`](docs/ANFRAGE-WEBHOOK.md)
+- **Anfrage-Assistent und Versand:** [`docs/ANFRAGE-VERSAND.md`](docs/ANFRAGE-VERSAND.md)
 - **Lighthouse-Ergebnisse:** [`docs/lighthouse/ERGEBNIS.md`](docs/lighthouse/ERGEBNIS.md)
 - **Prüfbericht zur Vorschau und Antwort:** [`docs/PRUEFBERICHT-ANTWORT.md`](docs/PRUEFBERICHT-ANTWORT.md)
 
@@ -15,7 +15,6 @@ Keine Cookies, kein Tracking, keine externen Dienste, Schriften lokal.
 
 ```bash
 npm install
-cp .env.example .env        # Webhook-URL für den Anfrage-Assistenten eintragen
 npm run dev                 # Entwicklung: http://localhost:4321
 npm run build               # fertige Seite nach dist/
 npm run preview             # gebaute Seite ansehen: http://localhost:4321
@@ -83,35 +82,38 @@ Fast alle Inhalte liegen als Daten vor. Die Seiten passen sich automatisch an.
 Die Fotos werden nicht beschnitten. Der Build erzeugt automatisch AVIF/WebP in mehreren Größen. Projektfotos je
 Leistung erscheinen automatisch, wenn sie `leistung-<slug>.jpg` heißen.
 
-## Veröffentlichen auf dem Hetzner-Server
+## Veröffentlichen (Cloudflare Pages)
 
-> **Erst veröffentlichen, wenn `npm run check:livegang` ohne Hindernisse durchläuft.** Stand jetzt fehlen noch der
-> Anfrage-Versand (Webhook), die von TPM zu bestätigenden Rechtsangaben und die Projektfotos,
-> siehe [`docs/OFFENE-PUNKTE.md`](docs/OFFENE-PUNKTE.md).
+> **Erst veröffentlichen, wenn `npm run check:livegang` ohne Hindernisse durchläuft** und eine Testanfrage im Postfach
+> ballout@tpm-bau.de angekommen ist. Offene Punkte: [`docs/OFFENE-PUNKTE.md`](docs/OFFENE-PUNKTE.md).
 
-Die Seite besteht nach `npm run build` nur aus statischen Dateien in `dist/`. Ein Webserver wie nginx genügt.
+Die Seite besteht nach `npm run build` aus statischen Dateien in `dist/` und der Pages Function
+`functions/api/anfrage.js` für den Anfrage-Versand. Beides zusammen auf Cloudflare Pages bereitstellen (aus dem
+Projektordner, damit Wrangler den Ordner `functions/` mitnimmt):
 
 ```bash
 npm ci
 npm run build
-rsync -avz --delete dist/ benutzer@server:/var/www/tpm-bau/
+npx wrangler@4.154.0 pages deploy dist --project-name <projekt>
 ```
 
-Eine fertige nginx-Konfiguration (HTTPS, Umleitung auf `www`, gzip, Caching, Sicherheits-Header, 404) liegt in
-[`deploy/nginx.conf`](deploy/nginx.conf). Dort in der Content-Security-Policy unter `connect-src` die Domain des
-Anfrage-Webhooks eintragen.
+Im Pages-Projekt einmalig die Secrets `SMTP_BENUTZER` und `SMTP_PASSWORT` hinterlegen
+([`docs/ANFRAGE-VERSAND.md`](docs/ANFRAGE-VERSAND.md)). Auf einem reinen Webserver (z. B. nginx mit
+[`deploy/nginx.conf`](deploy/nginx.conf)) läuft die Seite auch, der Online-Versand aber nicht: Dort bietet der
+Assistent nur „Per E-Mail senden“ an.
 
 ## Qualitätssicherung
 
 | Befehl | Zweck |
 |---|---|
 | `npm run check` | Typprüfung des gesamten Codes (`astro check`), muss ohne Fehler durchlaufen |
-| `npm run check:livegang` | **Vor jedem Livegang** (nach `npm run build`): bricht ab, solange Webhook-Adresse, nginx-Eintrag, Rechtstexte oder andere Platzhalter fehlen, und listet alles auf |
-| `npm run test:anfrage` | End-to-End-Test des Anfrage-Assistenten mit Mock-Webhook (Prüfungen inkl. Fehlerfällen) |
+| `npm run check:livegang` | **Vor jedem Livegang** (nach `npm run build`): bricht ab, solange der Versand über `/api/anfrage` nicht stimmt, die Function fehlt, die nginx-Vorlage falsch ist oder Platzhalter fehlen; mit `-- --url https://…` zusätzlich: Zugang im Pages-Projekt hinterlegt? |
+| `npm run test:anfrage` | End-to-End-Test des Anfrage-Assistenten mit Test-Endpunkt (Prüfungen inkl. Fehlerfällen) |
+| `npm run test:versand` | Pages Function mit lokalem Test-Mailserver und der ganze Weg im Browser: „Anfrage gesendet“ erst nach Annahme durch den Mailserver |
 | `npm run test:anfrage:handy` | Derselbe Test als Handy mit Touchscreen (Auswahl per Fingertipp) |
 | `npm run test:handy` | Handy-Test (`npm run serve` muss laufen): alle Seiten auf fünf Handygrößen, Menü (auch nach dem Scrollen), Leiste, Wischen bei gedrosselter CPU, Drehen, Hoch-/Runterwischen, „Zurück“ |
 | `npm run test:vorschau` | Test der Vorschau-Datei (nach `npm run vorschau`): eingeschleuster Code, fremde Nachrichten, Adressen, Datenschutzfenster (Fokus, Escape), Formularentwurf |
-| `npm run test:livegang` | Test der Livegang-Prüfung: Sie muss 12 falsche nginx- und Webhook-Konfigurationen ablehnen und richtige durchlassen |
+| `npm run test:livegang` | Test der Livegang-Prüfung: Sie muss 11 falsche Kombinationen (Build, Function, nginx) ablehnen und die richtige durchlassen |
 | `npm run check:overflow` | Prüft alle Seiten bei 320/375/768 px auf horizontales Überlaufen und JS-Fehler |
 | `npm run screenshots` | Screenshots aller Seiten und aller Assistenten-Schritte nach `docs/screenshots/` (Vorschau muss laufen) |
 | `npm run lighthouse` | Lighthouse (Handy-Profil) für die wichtigsten Seiten, mit gzip-Auslieferung wie in Produktion |

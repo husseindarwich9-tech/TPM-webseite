@@ -18,7 +18,7 @@ export const firma = {
   email: 'info@tpm-bau.de',
   emailHref: 'mailto:info@tpm-bau.de',
   // Empfänger der Anfragen aus dem Anfrage-Assistenten (Versand „Per E-Mail senden“); info@ bleibt allgemeine Kontaktadresse.
-  // Der Online-Versand (Webhook) muss auf dem Server an dieselbe Adresse zustellen, siehe docs/ANFRAGE-WEBHOOK.md.
+  // Der Online-Versand (functions/api/anfrage.js) stellt fest an dieselbe Adresse zu, siehe docs/ANFRAGE-VERSAND.md.
   anfrageEmail: 'ballout@tpm-bau.de',
   anfrageEmailHref: 'mailto:ballout@tpm-bau.de',
   url: 'https://www.tpm-bau.de',

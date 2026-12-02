@@ -1,6 +1,8 @@
-// Livegang-Prüfung: Darf dieser Build öffentlich gehen? Prüft den fertigen Build in dist/ und deploy/nginx.conf.
+// Livegang-Prüfung: Darf dieser Build öffentlich gehen? Prüft den fertigen Build in dist/, die Pages Function für den
+// Anfrage-Versand (functions/api/anfrage.js) und deploy/nginx.conf.
 // Bricht mit Fehlercode 1 ab, solange etwas fehlt (fehlender Anfrage-Versand, Platzhalter, Beispiel-Domain …).
-// Aufruf: npm run build && npm run check:livegang   (Tests: --dist <ordner> --nginx <datei>)
+// Aufruf: npm run build && npm run check:livegang [-- --url https://bereitgestellte-seite]
+// (Tests: --dist <ordner> --nginx <datei> --functions <ordner>; PRUEF_AUTH=benutzer:passwort für eine geschützte Vorschau)
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -57,9 +59,17 @@ for (const h of cspHeader) {
 }
 if (/automation\.example\.de/.test(conf))
   blocker.push(`nginx: ${nginxPfad} enthält noch die Beispiel-Domain „automation.example.de“ (connect-src).`);
+// Der Versand läuft über dieselbe Domain (/api/anfrage): connect-src muss 'self' erlauben, eine fremde Domain ist nicht nötig
+for (const h of cspHeader) {
+  const d = cspFuer(h.wert);
+  if (!(d['connect-src'] || d['default-src'] || []).includes("'self'"))
+    blocker.push(`nginx: CSP in „location ${h.location ?? '(server)'}“: connect-src erlaubt 'self' nicht. Sonst blockiert der Browser den Versand an /api/anfrage.`);
+}
 
-/* ── 2 · Anfrage-Versand ── */
-const webhook = (process.env.PUBLIC_ANFRAGE_WEBHOOK_URL || leseEnv('PUBLIC_ANFRAGE_WEBHOOK_URL') || '').trim();
+/* ── 2 · Anfrage-Versand: Cloudflare Pages Function /api/anfrage → one.com-Postfach ── */
+const ENDPUNKT = '/api/anfrage';
+const FUNCTION = process.argv.includes('--functions') ? process.argv[process.argv.indexOf('--functions') + 1] : 'functions';
+const gesetzt = process.env.PUBLIC_ANFRAGE_WEBHOOK_URL ?? leseEnv('PUBLIC_ANFRAGE_WEBHOOK_URL');
 const anfrage = fs.readFileSync(path.join(DIST, 'anfrage/index.html'), 'utf8');
 const skripte = fs
   .readdirSync(path.join(DIST, '_astro'))
@@ -67,32 +77,36 @@ const skripte = fs
   .map((f) => fs.readFileSync(path.join(DIST, '_astro', f), 'utf8'))
   .join('\n');
 if (anfrage.includes('data-wz-ohne-versand')) {
-  blocker.push(
-    'Anfrage-Versand: Der Build hat keine Webhook-Adresse. PUBLIC_ANFRAGE_WEBHOOK_URL in .env eintragen und neu bauen (docs/ANFRAGE-WEBHOOK.md).',
-  );
-} else if (!webhook) {
-  // Der Build enthält eine Adresse, aber die Prüfung kennt sie nicht: dann lässt sich die CSP nicht prüfen
-  blocker.push('Anfrage-Versand: Für die Prüfung fehlt die Webhook-Adresse (PUBLIC_ANFRAGE_WEBHOOK_URL in .env oder als Umgebungsvariable).');
-} else {
-  let url = null;
-  try {
-    url = new URL(webhook);
-  } catch {
-    blocker.push(`Anfrage-Versand: „${webhook}“ ist keine gültige Adresse.`);
-  }
-  if (url) {
-    if (url.protocol !== 'https:') blocker.push('Anfrage-Versand: Die Webhook-Adresse muss mit https:// beginnen.');
-    if (/(^|\.)example\.(de|com|org|net)$/i.test(url.hostname)) blocker.push('Anfrage-Versand: Die Webhook-Adresse ist noch eine Beispieladresse.');
-    if (!skripte.includes(JSON.stringify(webhook).slice(1, -1)))
-      blocker.push('Anfrage-Versand: Der Build enthält eine andere Webhook-Adresse als angegeben. Mit der richtigen Adresse neu bauen.');
-    for (const h of cspHeader) {
-      const quellen = cspFuer(h.wert)['connect-src'] || cspFuer(h.wert)['default-src'] || [];
-      if (!quellen.some((q) => erlaubt(q, url)))
-        blocker.push(`nginx: CSP in „location ${h.location ?? '(server)'}“: connect-src erlaubt „${url.origin}“ nicht. Sonst blockiert der Browser den Versand.`);
-    }
-  }
-  hinweise.push('Anfrage-Versand: Bitte einmal mit Testdaten und Fotos bis ins Postfach prüfen (Zustellung, Anhänge, Spamfilter).');
+  blocker.push('Anfrage-Versand: Der Build hat keinen Online-Versand (PUBLIC_ANFRAGE_WEBHOOK_URL ist leer gesetzt). Variable entfernen und neu bauen.');
+} else if (![`"${ENDPUNKT}"`, `'${ENDPUNKT}'`, '`' + ENDPUNKT + '`'].some((q) => skripte.includes(q))) {
+  blocker.push(`Anfrage-Versand: Der Build sendet nicht an ${ENDPUNKT}, sondern an eine andere Adresse${gesetzt ? ` („${gesetzt}“)` : ''}. PUBLIC_ANFRAGE_WEBHOOK_URL entfernen und neu bauen (docs/ANFRAGE-VERSAND.md).`);
 }
+const fnPfad = path.join(FUNCTION, 'api/anfrage.js');
+if (!fs.existsSync(fnPfad)) {
+  blocker.push(`Anfrage-Versand: Die Pages Function ${fnPfad} fehlt.`);
+} else {
+  const fn = fs.readFileSync(fnPfad, 'utf8');
+  if (!/export\s+(async\s+)?function\s+onRequest\b/.test(fn)) blocker.push(`Anfrage-Versand: ${fnPfad} exportiert kein onRequest.`);
+  if (!/ABSENDER = 'ballout@tpm-bau\.de'/.test(fn) || !/EMPFAENGER = 'ballout@tpm-bau\.de'/.test(fn))
+    blocker.push('Anfrage-Versand: Absender und Empfänger in der Function sind nicht fest ballout@tpm-bau.de.');
+  if (!/env\.SMTP_BENUTZER/.test(fn) || !/env\.SMTP_PASSWORT/.test(fn) || /SMTP_PASSWORT\s*[:=]\s*['"`]/.test(fn))
+    blocker.push('Anfrage-Versand: Der Zugang muss aus den Cloudflare-Secrets SMTP_BENUTZER und SMTP_PASSWORT kommen, nicht aus dem Code.');
+}
+// Bereitgestellte Seite (z. B. die Vorschau oder das Pages-Projekt vor der Domain-Umstellung): Zugang hinterlegt?
+const urlArg = process.argv.includes('--url') ? process.argv[process.argv.indexOf('--url') + 1] : '';
+if (urlArg) {
+  try {
+    const r = await fetch(new URL(ENDPUNKT, urlArg), { headers: process.env.PRUEF_AUTH ? { Authorization: `Basic ${Buffer.from(process.env.PRUEF_AUTH).toString('base64')}` } : {} });
+    const j = await r.json().catch(() => ({}));
+    if (j.versand !== 'Zugang hinterlegt')
+      blocker.push(`Anfrage-Versand: ${new URL(ENDPUNKT, urlArg).href} meldet „${j.versand || 'HTTP ' + r.status}“. Secrets SMTP_BENUTZER und SMTP_PASSWORT im Pages-Projekt hinterlegen und neu bereitstellen.`);
+  } catch (e) {
+    blocker.push(`Anfrage-Versand: ${urlArg} nicht erreichbar (${e.message}).`);
+  }
+} else {
+  hinweise.push('Anfrage-Versand: Im Cloudflare-Pages-Projekt die Secrets SMTP_BENUTZER und SMTP_PASSWORT hinterlegen; prüfen mit „npm run check:livegang -- --url https://…“ (meldet, ob der Zugang hinterlegt ist).');
+}
+hinweise.push('Anfrage-Versand: Vor der Domain-Umstellung eine Testanfrage mit Foto senden und den Eingang im Postfach ballout@tpm-bau.de bestätigen.');
 
 /* ── 3 · Platzhalter in den Seiten ── */
 let anzahl = 0;
@@ -169,18 +183,4 @@ function locationVon(text, index) {
   return null;
 }
 
-/** Erlaubt die CSP-Quelle die Adresse? Nur genaue Ursprünge (mit optionalem Pfad), keine Platzhalter. */
-function erlaubt(quelle, url) {
-  if (quelle.includes('*')) return false;
-  let q;
-  try {
-    q = new URL(quelle);
-  } catch {
-    return false;
-  }
-  if (q.protocol !== url.protocol || q.host !== url.host) return false;
-  if (q.pathname === '/' || q.pathname === '') return true;
-  // Pfadangabe: Endet sie mit „/“, gilt sie für alles darunter, sonst nur für genau diesen Pfad
-  return q.pathname.endsWith('/') ? url.pathname.startsWith(q.pathname) : url.pathname === q.pathname;
-}
 

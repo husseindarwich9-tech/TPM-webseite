@@ -1,8 +1,9 @@
 // Logik des Anfrage-Assistenten: Schritte, Prüfung, Foto-Verkleinerung, Versand als JSON.
 
 import { firma } from '../data/firma';
+import { ANFRAGE_URL } from '../data/versand';
 
-const WEBHOOK_URL: string = (import.meta.env.PUBLIC_ANFRAGE_WEBHOOK_URL || '').trim();
+const WEBHOOK_URL: string = ANFRAGE_URL;
 const EMAIL = firma.anfrageEmail; // Empfänger für „Per E-Mail senden“
 const MIN_SEKUNDEN = 5; // schneller füllt kein Mensch sechs Schritte aus
 const MAX_FOTOS = 6;

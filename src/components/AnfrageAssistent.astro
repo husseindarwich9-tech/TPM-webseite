@@ -1,16 +1,17 @@
 ---
 // Mehrstufiger Anfrage-Assistent.
 // Privat/Gewerbe → Leistungen → Details → Fotos → Wunschtermin → Kontakt.
-// Versand als JSON an PUBLIC_ANFRAGE_WEBHOOK_URL (.env), Spamschutz per Honeypot + Zeitprüfung.
+// Versand als JSON an die Pages Function /api/anfrage (src/data/versand.ts), Spamschutz per Honeypot + Zeitprüfung.
 import Icon from './Icon.astro';
 import TradeDrawing from './TradeDrawing.astro';
 import { leistungen } from '../data/leistungen';
 import { firma } from '../data/firma';
+import { ANFRAGE_URL } from '../data/versand';
 
 const schritte = ['Kunde', 'Leistungen', 'Details', 'Fotos', 'Termin', 'Kontakt'];
 // Ohne eingetragene Webhook-Adresse kann nichts online gesendet werden: Das sagen wir gleich am Anfang,
 // nicht erst nach dem Ausfüllen. (Vor dem Livegang prüft `npm run check:livegang`, dass die Adresse gesetzt ist.)
-const ohneVersand = !(import.meta.env.PUBLIC_ANFRAGE_WEBHOOK_URL || '').trim();
+const ohneVersand = !ANFRAGE_URL;
 ---
 <div class="wizard" data-wizard>
   <div class="wz-progress" aria-hidden="true">

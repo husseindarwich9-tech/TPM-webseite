@@ -8,5 +8,8 @@ docs/lighthouse/*.html
 .DS_Store
 dist-test/
 dist-livegang-test/
+dist-versand-test/
+# Lokale Secrets für wrangler pages dev (nie einchecken)
+.dev.vars
 docs/lighthouse/*.json
 vorschau/
