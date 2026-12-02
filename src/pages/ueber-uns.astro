@@ -11,6 +11,8 @@ import { breadcrumbSchema } from '../data/seo';
 
 const crumbs = [{ href: '/ueber-uns/', label: 'Über uns' }];
 const teamSlot = bild('startfoto').src ? 'startfoto' : 'team';
+// Porträt des Geschäftsführers vorerst ohne Fläche: erscheint automatisch, sobald in src/data/bilder.ts ein Foto steht
+const gfFoto = !!bild('geschaeftsfuehrer').src;
 
 const rollen = [
   { titel: 'Fachkräfte', text: 'Sie führen die Arbeiten der einzelnen Gewerke aus, vom Trockenbau bis zur Sanitärinstallation.' },
@@ -109,8 +111,8 @@ const rollen = [
   </section>
 
   <section class="section section--tight">
-    <div class="wrap gf">
-      <Bild slot="geschaeftsfuehrer" ratio="1 / 1" class="gf__bild" sizes="(min-width: 900px) 20rem, 60vw" />
+    <div class:list={['wrap gf', { 'gf--mit-bild': gfFoto }]}>
+      {gfFoto && <Bild slot="geschaeftsfuehrer" ratio="1 / 1" class="gf__bild" sizes="(min-width: 900px) 20rem, 60vw" />}
       <div>
         <p class="label">Geschäftsführung</p>
         <h2 class="h2 gf__name">{firma.geschaeftsfuehrer}</h2>
@@ -285,7 +287,7 @@ const rollen = [
     gap: 1.5rem;
   }
   @media (min-width: 900px) {
-    .gf {
+    .gf--mit-bild {
       grid-template-columns: 20rem 1fr;
       gap: 4rem;
     }

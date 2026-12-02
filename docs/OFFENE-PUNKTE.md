@@ -12,13 +12,11 @@ Stand 1. Dezember 2026. Erfunden wurde nichts. Was nicht belegt war, steht nicht
 Eingesetzt (2. Dezember 2026): Über uns (Team mit Helmen und Bauplan), Karriere (zwei Mitarbeitende in TPM-Shirts),
 Gewerbe (Mitarbeiter im TPM-Shirt). Dateien in `bilder-vom-kunden/`, Zuordnung in `src/data/bilder.ts`.
 
-Noch offen ist **eine** Fotofläche mit dem Hinweis „[PLATZHALTER: Foto]“; `check:livegang` blockiert, solange sie offen ist:
+Keine Fotofläche ist mehr offen. Das Porträt des Geschäftsführers (Über uns, „Geschäftsführung“) entfällt vorerst
+auf Wunsch; liegt es vor, beim Eintrag `geschaeftsfuehrer` in `src/data/bilder.ts` die Datei eintragen, dann erscheint
+es automatisch wieder neben dem Namen.
 
-| Foto | Seite | Eintrag in `src/data/bilder.ts` |
-|---|---|---|
-| Porträt Onur Bayram, Geschäftsführer | Über uns, Abschnitt „Geschäftsführung“ | `geschaeftsfuehrer` |
-
-Alternativ kann die Fläche entfallen, wenn kein Porträt gezeigt werden soll. Projektfotos je Leistung sind optional
+Projektfotos je Leistung sind optional
 (`bilder-vom-kunden/leistung-<slug>.jpg`, erscheinen automatisch).
 
 ### 1.2 Anfrageversand an ballout@tpm-bau.de

@@ -22,7 +22,8 @@ npm run preview             # gebaute Seite ansehen: http://localhost:4321
 
 Voraussetzung: Node.js 22.22 oder neuer (Astro 7).
 
-**Vorschau ohne Server:** `npm run vorschau` erzeugt `vorschau/TPM-Bau-Vorschau.html`: die komplette Seite mit allen
+**Vorschau ohne Server:** `npm run vorschau` erzeugt `vorschau/TPM-Bau-Vorschau.html` (aus einer eigenen Fassung ohne
+Online-Versand; der Assistent bietet dort „Per E-Mail senden“ an): die komplette Seite mit allen
 Unterseiten in **einer** Datei, mit eingebetteten Schriften, Stilen und Skripten. Sie lässt sich per Doppelklick im
 Browser öffnen. Jede Seite wird darin als frisches Dokument in einen Rahmen geladen, „Zurück“ führt an die vorherige
 Stelle. Manche Handy-Apps zeigen HTML-Dateien nur als Text an; zum Testen auf dem Handy die Seite auf einen Server legen.

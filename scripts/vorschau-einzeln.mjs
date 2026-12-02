@@ -5,10 +5,18 @@
 // Aufbau: Die Datei ist eine kleine Hülle mit einem Rahmen (iframe). Jede Seite wird beim Anklicken als eigenes,
 // frisches Dokument in den Rahmen geschrieben (srcdoc). So starten alle Skripte und Animationen je Seite neu,
 // ohne dass die Datei neu geladen werden muss (das klappt in eingebetteten App-Vorschauen oft nicht).
+//
+// Mit --bauen wird vorher eine eigene Fassung nach dist-vorschau/ gebaut, ohne Online-Versand: Per Doppelklick gibt es
+// keine Adresse /api/anfrage, deshalb bietet der Assistent dort von Anfang an „Per E-Mail senden“ an. dist/ (für die
+// Veröffentlichung, mit Versand über die Pages Function) bleibt unberührt.
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
-const DIST = 'dist';
+const DIST = process.argv.includes('--bauen') ? 'dist-vorschau' : 'dist';
+if (process.argv.includes('--bauen')) {
+  execFileSync('npx', ['astro', 'build'], { stdio: 'inherit', env: { ...process.env, ASTRO_OUT_DIR: DIST, PUBLIC_ANFRAGE_WEBHOOK_URL: '' } });
+}
 const OUT = 'vorschau/TPM-Bau-Vorschau.html';
 fs.mkdirSync('vorschau', { recursive: true });
 
