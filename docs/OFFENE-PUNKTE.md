@@ -7,20 +7,19 @@ Stand 1. Dezember 2026. Erfunden wurde nichts. Was nicht belegt war, steht nicht
 
 ## 1. Zwingend vor der Freischaltung
 
-### 1.1 Projekt- und Baustellenfotos (angekündigt)
+### 1.1 Fotos
 
-Vier Fotoflächen sind bewusst offen und zeigen bis dahin eine gezeichnete Fläche mit dem Hinweis
-„[PLATZHALTER: Foto]“. `check:livegang` blockiert, solange sie offen sind.
+Eingesetzt (2. Dezember 2026): Über uns (Team mit Helmen und Bauplan), Karriere (zwei Mitarbeitende in TPM-Shirts),
+Gewerbe (Mitarbeiter im TPM-Shirt). Dateien in `bilder-vom-kunden/`, Zuordnung in `src/data/bilder.ts`.
+
+Noch offen ist **eine** Fotofläche mit dem Hinweis „[PLATZHALTER: Foto]“; `check:livegang` blockiert, solange sie offen ist:
 
 | Foto | Seite | Eintrag in `src/data/bilder.ts` |
 |---|---|---|
-| Mitarbeiter im TPM-Shirt vor dem Wandgemälde (`startfoto.jpg`), sonst Teamfoto | Über uns (Team) | `startfoto` bzw. `team` |
-| Porträt Onur Bayram, Geschäftsführer | Über uns | `geschaeftsfuehrer` |
-| Mitarbeitende bei der Arbeit, gern mit Auszubildenden | Karriere | `karriere` |
-| Fertig ausgebaute Gewerbe- oder Bürofläche aus einem echten TPM-Projekt | Gewerbe & Hausverwaltungen | `gewerbe` |
+| Porträt Onur Bayram, Geschäftsführer | Über uns, Abschnitt „Geschäftsführung“ | `geschaeftsfuehrer` |
 
-Fotos in `bilder-vom-kunden/` legen, beim Eintrag unter `datei` den Dateinamen eintragen, neu bauen (README).
-Projektfotos je Leistung sind optional (`bilder-vom-kunden/leistung-<slug>.jpg`, erscheinen automatisch).
+Alternativ kann die Fläche entfallen, wenn kein Porträt gezeigt werden soll. Projektfotos je Leistung sind optional
+(`bilder-vom-kunden/leistung-<slug>.jpg`, erscheinen automatisch).
 
 ### 1.2 Anfrageversand an ballout@tpm-bau.de
 

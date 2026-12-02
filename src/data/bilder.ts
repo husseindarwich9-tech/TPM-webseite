@@ -10,7 +10,8 @@
 // Fehlt die Datei, zeigt die Seite stattdessen eine gezeichnete Fläche im Planstil.
 // Wo das Foto für den Inhalt wichtig ist, steht dort ein sichtbarer PLATZHALTER.
 // Größe, Format (WebP/AVIF) und srcset erzeugt der Build automatisch.
-// Fotos werden NICHT zugeschnitten: Sie erscheinen immer im Originalseitenverhältnis.
+// Fotos erscheinen im Originalseitenverhältnis. Nur wo ein Eintrag `ausschnitt` hat, füllt das Foto eine Fläche mit
+// festem Seitenverhältnis; `position` legt fest, welcher Teil sichtbar bleibt (z. B. Kopf und Logo).
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { ImageMetadata } from 'astro';
@@ -24,6 +25,8 @@ export interface BildEintrag {
   motiv: string;
   /** Herkunft: 'kunde' = echtes TPM-Foto, sonst Quelle laut docs/BILDQUELLEN.md */
   quelle: 'kunde' | string;
+  /** Optional: Foto auf ein festes Seitenverhältnis zuschneiden, z. B. { verhaeltnis: '4 / 3', position: '50% 68%' } */
+  ausschnitt?: { verhaeltnis: string; position: string };
 }
 
 export const bilder = {
@@ -34,8 +37,9 @@ export const bilder = {
     quelle: 'kunde',
   },
   team: {
-    datei: null,
-    alt: 'Das Team der TPM Bau GmbH',
+    // Querformat 4:3, vollständig gezeigt: beide TPM-Logos liegen am Bildrand
+    datei: 'ueber-uns-team-bauplan.webp',
+    alt: 'Zwei Mitarbeiter der TPM Bau GmbH mit weißen Schutzhelmen und Warnwesten mit TPM-Logo besprechen einen Bauplan',
     motiv: 'Teamfoto: Fachkräfte, Bauleiter und Projektmanager',
     quelle: 'kunde',
   },
@@ -46,16 +50,18 @@ export const bilder = {
     quelle: 'kunde',
   },
   karriere: {
-    datei: null,
-    alt: 'Mitarbeiter der TPM Bau GmbH bei der Arbeit auf der Baustelle',
+    datei: 'karriere-mitarbeitende-tpm-shirts.webp',
+    alt: 'Ein Mitarbeiter und eine Mitarbeiterin der TPM Bau GmbH in schwarzen Firmen-T-Shirts mit TPM-Logo und Schutzbrillen',
     motiv: 'Mitarbeitende bei der Arbeit, gern mit Auszubildenden',
     quelle: 'kunde',
   },
   gewerbe: {
-    datei: null,
-    alt: 'Gewerbefläche nach dem Ausbau durch die TPM Bau GmbH',
-    motiv: 'Fertig ausgebaute Gewerbe- oder Bürofläche aus einem echten TPM-Projekt',
+    datei: 'gewerbe-mitarbeiter-tpm-shirt.webp',
+    alt: 'Mitarbeiter der TPM Bau GmbH von hinten im grauen Firmen-T-Shirt mit TPM-Logo vor einer Baustelle',
+    motiv: 'Mitarbeiter im TPM-Shirt vor einer Baustelle',
     quelle: 'kunde',
+    // Hochformat in der querformatigen Fläche: Ausschnitt mit Kopf und Logo auf dem Rücken
+    ausschnitt: { verhaeltnis: '4 / 3', position: '50% 68%' },
   },
 } satisfies Record<string, BildEintrag>;
 

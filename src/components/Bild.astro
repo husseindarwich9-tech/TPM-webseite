@@ -26,12 +26,17 @@ const {
 const b = bild(slot);
 ---
 {b.src ? (
-  <figure class:list={['bild', klasse]} data-reveal-clip>
+  <figure
+    class:list={['bild', { 'bild--ausschnitt': b.ausschnitt }, klasse]}
+    style={b.ausschnitt ? `aspect-ratio:${b.ausschnitt.verhaeltnis};--bild-position:${b.ausschnitt.position}` : undefined}
+    data-reveal-clip
+  >
     <Picture
       src={b.src}
       alt={b.alt}
       formats={['avif', 'webp']}
-      widths={[480, 800, 1200, 1600].filter((w) => w <= b.src!.width)}
+      fallbackFormat={['jpg', 'jpeg'].includes(b.src.format) ? 'jpg' : 'webp'}
+      widths={[...[480, 800, 1200, 1600].filter((w) => w < b.src!.width), b.src.width]}
       sizes={sizes}
       loading={loading}
       fetchpriority={loading === 'eager' ? 'high' : undefined}
@@ -61,6 +66,16 @@ const b = bild(slot);
   .bild :global(img) {
     width: 100%;
     height: auto;
+  }
+  /* Fester Ausschnitt (src/data/bilder.ts → ausschnitt): Foto füllt die Fläche, unverzerrt zugeschnitten */
+  .bild--ausschnitt :global(picture) {
+    display: block;
+    height: 100%;
+  }
+  .bild--ausschnitt :global(img) {
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--bild-position, 50% 50%);
   }
   .bild--leer {
     display: grid;
