@@ -61,13 +61,25 @@ function setMega(open: boolean) {
   megaBtn.setAttribute('aria-expanded', String(open));
   header.classList.toggle('mega-open', open);
 }
-megaBtn?.addEventListener('click', () => setMega(megaBtn.getAttribute('aria-expanded') !== 'true'));
+// Mit der Maus öffnet schon das Darüberfahren das Menü. Ein Klick auf den Pfeil soll es dann nicht wieder
+// schließen (sonst klappt es genau beim Anklicken zu); erst ein weiterer Klick schließt es.
+let perHover = false;
+megaBtn?.addEventListener('click', () => {
+  if (perHover) {
+    perHover = false;
+    setMega(true);
+    return;
+  }
+  setMega(megaBtn.getAttribute('aria-expanded') !== 'true');
+});
 if (megaWrap && window.matchMedia('(hover: hover)').matches) {
   megaWrap.addEventListener('mouseenter', () => {
     clearTimeout(megaTimer);
+    perHover = megaBtn?.getAttribute('aria-expanded') !== 'true';
     setMega(true);
   });
   megaWrap.addEventListener('mouseleave', () => {
+    perHover = false;
     megaTimer = window.setTimeout(() => setMega(false), 180);
   });
 }
