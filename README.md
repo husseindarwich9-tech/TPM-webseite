@@ -108,13 +108,13 @@ Assistent nur „Per E-Mail senden“ an.
 | Befehl | Zweck |
 |---|---|
 | `npm run check` | Typprüfung des gesamten Codes (`astro check`), muss ohne Fehler durchlaufen |
-| `npm run check:livegang` | **Vor jedem Livegang** (nach `npm run build`): bricht ab, solange der Versand über `/api/anfrage` nicht stimmt, die Function fehlt, die nginx-Vorlage falsch ist oder Platzhalter fehlen; mit `-- --url https://…` zusätzlich: Zugang im Pages-Projekt hinterlegt? |
+| `npm run check:livegang` | **Vor jedem Livegang** (nach `npm run build`): bricht ab, solange der Versand über `/api/anfrage` nicht stimmt, die Function fehlt, die Sicherheits-Header für Cloudflare (`public/_headers`) fehlen oder zu weit sind oder Platzhalter fehlen; mit `-- --url https://…` zusätzlich: Zugang im Pages-Projekt hinterlegt? (`-- --nginx deploy/nginx.conf` prüft stattdessen die nginx-Vorlage) |
 | `npm run test:anfrage` | End-to-End-Test des Anfrage-Assistenten mit Test-Endpunkt (Prüfungen inkl. Fehlerfällen) |
 | `npm run test:versand` | Pages Function mit lokalem Test-Mailserver und der ganze Weg im Browser: „Anfrage gesendet“ erst nach Annahme durch den Mailserver |
 | `npm run test:anfrage:handy` | Derselbe Test als Handy mit Touchscreen (Auswahl per Fingertipp) |
 | `npm run test:handy` | Handy-Test (`npm run serve` muss laufen): alle Seiten auf fünf Handygrößen, Menü (auch nach dem Scrollen), Leiste, Wischen bei gedrosselter CPU, Drehen, Hoch-/Runterwischen, „Zurück“ |
 | `npm run test:vorschau` | Test der Vorschau-Datei (nach `npm run vorschau`): eingeschleuster Code, fremde Nachrichten, Adressen, Datenschutzfenster (Fokus, Escape), Formularentwurf |
-| `npm run test:livegang` | Test der Livegang-Prüfung: Sie muss 11 falsche Kombinationen (Build, Function, nginx) ablehnen und die richtige durchlassen |
+| `npm run test:livegang` | Test der Livegang-Prüfung: Sie muss 16 falsche Kombinationen (Build, Function, Cloudflare-Header, nginx) ablehnen und die richtigen durchlassen |
 | `npm run check:overflow` | Prüft alle Seiten bei 320/375/768 px auf horizontales Überlaufen und JS-Fehler |
 | `npm run screenshots` | Screenshots aller Seiten und aller Assistenten-Schritte nach `docs/screenshots/` (Vorschau muss laufen) |
 | `npm run lighthouse` | Lighthouse (Handy-Profil) für die wichtigsten Seiten, mit gzip-Auslieferung wie in Produktion |

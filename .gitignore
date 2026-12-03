@@ -12,5 +12,7 @@ dist-versand-test/
 dist-vorschau/
 # Lokale Secrets für wrangler pages dev (nie einchecken)
 .dev.vars
+# Laufzeitdaten von wrangler pages dev
+.wrangler/
 docs/lighthouse/*.json
 vorschau/

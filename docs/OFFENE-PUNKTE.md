@@ -71,8 +71,8 @@ Empfehlung: Impressum und Datenschutzerklärung vor dem Livegang fachkundig prü
 - **Veröffentlichung auf Cloudflare Pages** und die **DNS-Umstellung** von www.tpm-bau.de (inkl. Weiterleitung ohne
   `www` → `www`) macht TPM bzw. die Agentur nach der erfolgreichen Testanfrage. Die bisherige Website bleibt bis dahin
   online.
-- **Sicherheits-Header auf Cloudflare Pages:** Die Content-Security-Policy und die übrigen Header stehen bisher nur in
-  der nginx-Vorlage (`deploy/nginx.conf`); für Cloudflare Pages wäre dafür eine Datei `public/_headers` nötig.
+- **Sicherheits-Header auf Cloudflare Pages:** erledigt (3. Dezember 2026) mit `public/_headers` (gleiche Werte wie die
+  nginx-Vorlage); `check:livegang` prüft sie.
 - **Test auf echten Geräten** (iPhone/Safari, Android/Chrome, Windows-Laptop mit Mausrad und Trackpad), vor allem
   Scrollen im Ablauf-Abschnitt und Foto-Upload aus der Kamera (HEIC). In der Cloud-Umgebung getestet wurde nur
   Chromium (Desktop- und Handy-Profile).
