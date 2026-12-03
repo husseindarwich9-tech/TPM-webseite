@@ -79,10 +79,14 @@ fs.writeFileSync(
     'font:16px/1.5 system-ui,sans-serif;text-align:center;padding:2rem"><div><h1 style="font-size:1.6rem">' +
     'Vorschau nicht mehr verfügbar</h1><p>Diese Vorschau ist abgelaufen.</p></div></body></html>\n',
 );
-// Netlify und Cloudflare Pages
+// Netlify und Cloudflare Pages: dieselben Header wie in der Produktion (public/_headers), zusätzlich für Suchmaschinen gesperrt
+const kopfPfad = path.join(ZIEL, '_headers');
+const produktion = fs.existsSync(kopfPfad) ? fs.readFileSync(kopfPfad, 'utf8') : '';
 fs.writeFileSync(
-  path.join(ZIEL, '_headers'),
-  `/*
+  kopfPfad,
+  produktion.includes('\n/*\n')
+    ? produktion.replace('\n/*\n', '\n/*\n  X-Robots-Tag: noindex, nofollow\n')
+    : `/*
   X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

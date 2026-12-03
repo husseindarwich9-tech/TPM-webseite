@@ -1,5 +1,6 @@
-// Livegang-Prüfung: Darf dieser Build öffentlich gehen? Prüft den fertigen Build in dist/, die Pages Function für den
-// Anfrage-Versand (functions/api/anfrage.js) und deploy/nginx.conf.
+// Livegang-Prüfung: Darf dieser Build öffentlich gehen? Prüft den fertigen Build in dist/ (inkl. Sicherheits-Header in
+// _headers für Cloudflare Pages) und die Pages Function für den Anfrage-Versand (functions/api/anfrage.js).
+// Mit --nginx <datei> statt der Cloudflare-Header eine nginx-Konfiguration (Vorlage deploy/nginx.conf).
 // Bricht mit Fehlercode 1 ab, solange etwas fehlt (fehlender Anfrage-Versand, Platzhalter, Beispiel-Domain …).
 // Aufruf: npm run build && npm run check:livegang [-- --url https://bereitgestellte-seite]
 // (Tests: --dist <ordner> --nginx <datei> --functions <ordner>; PRUEF_AUTH=benutzer:passwort für eine geschützte Vorschau)
@@ -26,15 +27,47 @@ const seiten = [];
 })(DIST);
 const route = (f) => '/' + path.relative(DIST, f).replace(/\\/g, '/').replace(/index\.html$/, '');
 
-/* ── 1 · nginx-Konfiguration lesen (ohne Kommentare) ── */
-// Pfad für Tests überschreibbar: node scripts/check-livegang.mjs --nginx andere.conf
-const nginxPfad = process.argv.includes('--nginx') ? process.argv[process.argv.indexOf('--nginx') + 1] : 'deploy/nginx.conf';
-const conf = ohneKommentare(fs.readFileSync(nginxPfad, 'utf8'));
-// Alle CSP-Header, jeweils mit dem location-Block, in dem sie stehen
-const cspHeader = [...conf.matchAll(/add_header\s+Content-Security-Policy\s+(?:"([^"]*)"|'([^']*)')/gi)].map((m) => ({
-  wert: m[1] ?? m[2],
-  location: locationVon(conf, m.index),
-}));
+/* ── 1 · Sicherheits-Header ── */
+// Betrieb auf Cloudflare Pages (Standard): Die Header stehen in der Datei _headers des Builds (public/_headers).
+// Mit --nginx <datei> wird stattdessen eine nginx-Konfiguration geprüft (Vorlage deploy/nginx.conf, eigener Server).
+const NGINX = process.argv.includes('--nginx');
+const nginxPfad = NGINX ? process.argv[process.argv.indexOf('--nginx') + 1] : 'deploy/nginx.conf';
+const ZIEL = NGINX ? 'nginx' : 'Cloudflare';
+const conf = NGINX ? ohneKommentare(fs.readFileSync(nginxPfad, 'utf8')) : '';
+// Alle CSP-Header, jeweils mit dem Bereich (nginx: location-Block, Cloudflare: Pfadregel), in dem sie stehen
+let cspHeader = [];
+if (NGINX) {
+  cspHeader = [...conf.matchAll(/add_header\s+Content-Security-Policy\s+(?:"([^"]*)"|'([^']*)')/gi)].map((m) => ({
+    wert: m[1] ?? m[2],
+    location: locationVon(conf, m.index),
+  }));
+} else {
+  const hPfad = path.join(DIST, '_headers');
+  if (!fs.existsSync(hPfad)) {
+    blocker.push('Cloudflare: Der Build enthält keine Datei _headers (Sicherheits-Header aus public/_headers).');
+  } else {
+    // Format: Pfadregel ohne Einrückung, darunter eingerückt „Name: Wert“
+    const regeln = [];
+    for (const zeile of fs.readFileSync(hPfad, 'utf8').split('\n')) {
+      if (!zeile.trim() || zeile.trim().startsWith('#')) continue;
+      if (!/^\s/.test(zeile)) regeln.push({ pfad: zeile.trim(), kopf: {} });
+      else if (regeln.length) {
+        const i = zeile.indexOf(':');
+        if (i > 0) regeln.at(-1).kopf[zeile.slice(0, i).trim().toLowerCase()] = zeile.slice(i + 1).trim();
+      }
+    }
+    cspHeader = regeln.filter((r) => r.kopf['content-security-policy']).map((r) => ({ wert: r.kopf['content-security-policy'], location: r.pfad }));
+    const alle = regeln.find((r) => r.pfad === '/*')?.kopf || {};
+    if (alle['x-content-type-options'] !== 'nosniff') blocker.push('Cloudflare: _headers setzt für /* kein „X-Content-Type-Options: nosniff“.');
+    if (!alle['x-frame-options'] && !/frame-ancestors/.test(alle['content-security-policy'] || ''))
+      blocker.push('Cloudflare: _headers schützt nicht vor dem Einbetten in fremde Seiten (X-Frame-Options bzw. frame-ancestors).');
+    if (!/max-age=\d{7,}/.test(alle['strict-transport-security'] || '')) blocker.push('Cloudflare: _headers setzt für /* kein Strict-Transport-Security (HSTS).');
+    if (regeln.some((r) => /noindex/i.test(r.kopf['x-robots-tag'] || '')))
+      blocker.push('Cloudflare: _headers sperrt Seiten für Suchmaschinen (X-Robots-Tag: noindex) – das gehört nur in die Vorschau.');
+  }
+}
+// Bereich, über den die Seiten ausgeliefert werden: nginx „location /“, Cloudflare „/*“
+const SEITEN = NGINX ? '/' : '/*';
 const cspFuer = (wert) =>
   Object.fromEntries(
     wert
@@ -43,27 +76,27 @@ const cspFuer = (wert) =>
       .filter((t) => t[0])
       .map(([name, ...quellen]) => [name.toLowerCase(), quellen]),
   );
-if (!cspHeader.length) blocker.push(`nginx: ${nginxPfad} setzt keine Content-Security-Policy.`);
+if (!cspHeader.length) blocker.push(`${ZIEL}: ${NGINX ? nginxPfad : '_headers'} setzt keine Content-Security-Policy.`);
 // Seiten werden über „location /“ ausgeliefert: Dort muss die Richtlinie stehen (add_header wird nicht vererbt)
-if (cspHeader.length && !cspHeader.some((h) => h.location === '/'))
-  blocker.push('nginx: Im Block „location /“ (dort werden die Seiten ausgeliefert) fehlt die Content-Security-Policy.');
+if (cspHeader.length && !cspHeader.some((h) => h.location === SEITEN))
+  blocker.push(`${ZIEL}: Im Bereich „${SEITEN}“ (dort werden die Seiten ausgeliefert) fehlt die Content-Security-Policy.`);
 for (const h of cspHeader) {
   const d = cspFuer(h.wert);
-  const wo = `CSP in „location ${h.location ?? '(server)'}“`;
-  if (!d['default-src']) blocker.push(`nginx: ${wo}: default-src fehlt.`);
+  const wo = `CSP in „${NGINX ? 'location ' : ''}${h.location ?? '(server)'}“`;
+  if (!d['default-src']) blocker.push(`${ZIEL}: ${wo}: default-src fehlt.`);
   for (const name of ['script-src', 'connect-src', 'default-src']) {
     const zuWeit = (d[name] || []).filter((q) => q === '*' || /^(https?|data|blob):?$/i.test(q) || q.includes('*'));
-    if (zuWeit.length) blocker.push(`nginx: ${wo}: ${name} erlaubt zu viel (${zuWeit.join(' ')}).`);
+    if (zuWeit.length) blocker.push(`${ZIEL}: ${wo}: ${name} erlaubt zu viel (${zuWeit.join(' ')}).`);
   }
-  if ((d['script-src'] || d['default-src'] || []).includes("'unsafe-eval'")) blocker.push(`nginx: ${wo}: 'unsafe-eval' ist nicht nötig und unsicher.`);
+  if ((d['script-src'] || d['default-src'] || []).includes("'unsafe-eval'")) blocker.push(`${ZIEL}: ${wo}: 'unsafe-eval' ist nicht nötig und unsicher.`);
 }
-if (/automation\.example\.de/.test(conf))
+if (NGINX && /automation\.example\.de/.test(conf))
   blocker.push(`nginx: ${nginxPfad} enthält noch die Beispiel-Domain „automation.example.de“ (connect-src).`);
 // Der Versand läuft über dieselbe Domain (/api/anfrage): connect-src muss 'self' erlauben, eine fremde Domain ist nicht nötig
 for (const h of cspHeader) {
   const d = cspFuer(h.wert);
   if (!(d['connect-src'] || d['default-src'] || []).includes("'self'"))
-    blocker.push(`nginx: CSP in „location ${h.location ?? '(server)'}“: connect-src erlaubt 'self' nicht. Sonst blockiert der Browser den Versand an /api/anfrage.`);
+    blocker.push(`${ZIEL}: CSP in „${NGINX ? 'location ' : ''}${h.location ?? '(server)'}“: connect-src erlaubt 'self' nicht. Sonst blockiert der Browser den Versand an /api/anfrage.`);
 }
 
 /* ── 2 · Anfrage-Versand: Cloudflare Pages Function /api/anfrage → one.com-Postfach ── */

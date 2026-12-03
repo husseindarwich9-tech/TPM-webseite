@@ -1,4 +1,5 @@
-// Test der Livegang-Prüfung (scripts/check-livegang.mjs): Sie muss falsche nginx-Konfigurationen, einen Build, der
+// Test der Livegang-Prüfung (scripts/check-livegang.mjs): Sie muss falsche Sicherheits-Header (Cloudflare _headers bzw.
+// nginx-Vorlage), einen Build, der
 // nicht an die Pages Function /api/anfrage sendet, und eine fehlende oder unsichere Function erkennen und die richtige
 // Kombination durchlassen. Baut dazu drei Testfassungen. Aufruf: npm run test:livegang
 import fs from 'node:fs';
@@ -66,6 +67,29 @@ for (const [name, conf, dist, fn, sollOk] of faelle) {
   // nur der Abschnitt mit den Hindernissen, nicht die Hinweise „Bitte zusätzlich von Hand prüfen“
   const hindernisse = r.stdout.split('Bitte zusätzlich von Hand prüfen')[0];
   const zeilen = hindernisse.split('\n').filter((z) => /–\s+(nginx|Anfrage-Versand)/.test(z));
+  const bestanden = sollOk ? zeilen.length === 0 : zeilen.length > 0;
+  bestanden ? ok++ : fail++;
+  console.log(`  ${bestanden ? '✓' : '✗'} ${name.padEnd(42)} ${sollOk ? 'durchgelassen' : 'abgelehnt'}${zeilen[0] ? ': ' + zeilen[0].replace(/^\s*–\s*/, '').slice(0, 90) : ''}`);
+}
+// Cloudflare-Betrieb (Standard, ohne --nginx): Sicherheits-Header aus _headers im Build
+const kopfVorlage = fs.readFileSync(path.join(STANDARD, '_headers'), 'utf8');
+const cfFaelle = [
+  ['Cloudflare: _headers wie im Projekt', kopfVorlage, true],
+  ['Cloudflare: _headers fehlt', null, false],
+  ['Cloudflare: CSP erlaubt *', kopfVorlage.replace("connect-src 'self'", 'connect-src *'), false],
+  ['Cloudflare: ohne nosniff', kopfVorlage.replace(/^\s*X-Content-Type-Options:.*\n/m, ''), false],
+  ['Cloudflare: noindex in Produktion', kopfVorlage.replace('/*\n', '/*\n  X-Robots-Tag: noindex, nofollow\n'), false],
+  ['Cloudflare: CSP nicht für alle Seiten', kopfVorlage.replace(/^\s*Content-Security-Policy:.*\n/m, '') + '\n/impressum/*\n  Content-Security-Policy: default-src \'self\'\n', false],
+];
+for (const [name, inhalt, sollOk] of cfFaelle) {
+  const d = path.join(tmp, 'cf-' + name.replace(/\W+/g, '_'));
+  fs.cpSync(STANDARD, d, { recursive: true, filter: (q) => !q.includes('/extern') && !q.includes('/ohne') });
+  if (inhalt === null) fs.rmSync(path.join(d, '_headers'));
+  else fs.writeFileSync(path.join(d, '_headers'), inhalt);
+  const env = { ...process.env };
+  delete env.PUBLIC_ANFRAGE_WEBHOOK_URL;
+  const r = spawnSync('node', ['scripts/check-livegang.mjs', '--dist', d, '--functions', FN], { env, encoding: 'utf8' });
+  const zeilen = r.stdout.split('Bitte zusätzlich von Hand prüfen')[0].split('\n').filter((z) => /–\s+(Cloudflare|Anfrage-Versand)/.test(z));
   const bestanden = sollOk ? zeilen.length === 0 : zeilen.length > 0;
   bestanden ? ok++ : fail++;
   console.log(`  ${bestanden ? '✓' : '✗'} ${name.padEnd(42)} ${sollOk ? 'durchgelassen' : 'abgelehnt'}${zeilen[0] ? ': ' + zeilen[0].replace(/^\s*–\s*/, '').slice(0, 90) : ''}`);
