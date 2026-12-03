@@ -12,7 +12,7 @@ import { execSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { CHROME } from './chrome.mjs';
-import { verarbeite, onRequest } from '../functions/api/anfrage.js';
+import { verarbeite, onRequest, begrenzungErlaubt } from '../functions/api/anfrage.js';
 
 let ok = 0;
 let fail = 0;
@@ -109,7 +109,8 @@ function connect({ hostname, port }) {
   const { readable, writable } = Duplex.toWeb(sock);
   return { readable, writable, close: async () => sock.destroy() };
 }
-const TEST = { host: '127.0.0.1', port: SMTP_PORT, ohneTls: true, frist: 4000 };
+// Begrenzung (Massenversand-Schutz) hier aus; sie wird in Abschnitt 4b eigens geprüft
+const TEST = { host: '127.0.0.1', port: SMTP_PORT, ohneTls: true, frist: 4000, begrenzung: false };
 const ENV = { SMTP_BENUTZER: 'ballout@tpm-bau.de', SMTP_PASSWORT: 'test-passwort' };
 
 /* ── Testdaten ───────────────────────────────────────────────────────────────────────────── */
@@ -234,6 +235,20 @@ modus = 'ok';
   check(r.status === 502 && r.json.ok === false, `Mailserver nicht erreichbar: Status ${r.status}`);
 }
 
+console.log('\n4b · Schutz vor Massenversand (Begrenzung je IP-Adresse)');
+{
+  post.length = 0;
+  const vorher = verbindungen;
+  const mitBegrenzung = { ...TEST, begrenzung: true };
+  const ip = { 'CF-Connecting-IP': '203.0.113.7' };
+  const status = [];
+  for (let i = 0; i < 6; i++) status.push((await senden(anfrage(), { kopf: ip, opt: mitBegrenzung })).status);
+  check(status.slice(0, 5).every((x) => x === 200) && status[5] === 429 && post.length === 5 && verbindungen - vorher === 5, `Dieselbe Adresse: Anfragen 1–5 gesendet, die 6. abgewiesen (Status ${status.join(', ')}), ohne Verbindung zum Mailserver`);
+  const andere = await senden(anfrage(), { kopf: { 'CF-Connecting-IP': '198.51.100.9' }, opt: mitBegrenzung });
+  check(andere.status === 200, `Andere Adresse: weiterhin gesendet (Status ${andere.status})`);
+  check(begrenzungErlaubt('203.0.113.7', Date.now() + 11 * 60 * 1000), 'Nach 10 Minuten ist dieselbe Adresse wieder frei');
+}
+
 console.log('\n4 · Weitere Methoden');
 {
   const g = await onRequest({ request: new Request('https://www.tpm-bau.de/api/anfrage'), env: ENV });
@@ -321,6 +336,18 @@ async function ausfuellen() {
     const meta = anh[0] ? await sharp(anh[0].inhalt).metadata() : {};
     check(anh.length === 1 && meta.format === 'jpeg' && Math.max(meta.width, meta.height) === 1600, `Foto im Anhang (${meta.width}×${meta.height}, im Browser verkleinert)`);
   }
+  verzoegerung = 0;
+  await page.close();
+}
+{
+  post.length = 0;
+  verzoegerung = 1500;
+  const page = await ausfuellen();
+  await page.dblclick('[data-wz-submit]');
+  await page.click('[data-wz-submit]', { force: true }).catch(() => null);
+  await page.waitForSelector('[data-wz-done]:not([hidden])', { timeout: 15000 });
+  await page.waitForTimeout(2500);
+  check(post.length === 1, `Doppelklick (und dritter Klick) auf „Senden“: genau ${post.length} Nachricht beim Mailserver`);
   verzoegerung = 0;
   await page.close();
 }

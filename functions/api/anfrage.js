@@ -22,6 +22,31 @@ const MAX_FOTO_BYTES = 4 * 1024 * 1024;
 const MIN_SEKUNDEN = 5;
 const FRIST_MS = 25000; // unter den 30 s, nach denen der Assistent selbst abbricht
 
+// Schutz vor automatisiertem Massenversand, ohne weiteren Dienst und ohne gespeicherte Daten: Je Cloudflare-Instanz
+// höchstens MAX_JE_IP gültige Anfragen je IP-Adresse und MAX_GESAMT insgesamt in FENSTER_MS. Gezählt wird nur im
+// Arbeitsspeicher; nach Ablauf des Zeitfensters ist alles vergessen. Grenze: Verteilte Angriffe über viele Adressen
+// und Instanzen hält das nicht vollständig auf (dafür wäre eine Cloudflare-Ratenbegrenzung bzw. Turnstile nötig).
+const FENSTER_MS = 10 * 60 * 1000;
+const MAX_JE_IP = 5;
+const MAX_GESAMT = 30;
+const zeitenJeIp = new Map();
+let zeitenGesamt = [];
+export function begrenzungErlaubt(ip, jetzt = Date.now()) {
+  const grenze = jetzt - FENSTER_MS;
+  zeitenGesamt = zeitenGesamt.filter((t) => t > grenze);
+  for (const [k, z] of zeitenJeIp) {
+    const frisch = z.filter((t) => t > grenze);
+    if (frisch.length) zeitenJeIp.set(k, frisch);
+    else zeitenJeIp.delete(k);
+  }
+  const eigene = zeitenJeIp.get(ip) || [];
+  if (eigene.length >= MAX_JE_IP || zeitenGesamt.length >= MAX_GESAMT) return false;
+  eigene.push(jetzt);
+  zeitenJeIp.set(ip, eigene);
+  zeitenGesamt.push(jetzt);
+  return true;
+}
+
 const LEISTUNG = /^[a-z0-9-]{1,60}$/;
 const EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 
@@ -65,6 +90,11 @@ export async function verarbeite(request, env, connect, optionen = {}) {
   if (!benutzer || !passwort) {
     console.error('Anfrage-Versand: Zugang fehlt (Secrets SMTP_BENUTZER / SMTP_PASSWORT)');
     return antwort(503, { ok: false, fehler: 'Versand nicht eingerichtet' });
+  }
+
+  if (optionen.begrenzung !== false && !begrenzungErlaubt(request.headers.get('CF-Connecting-IP') || 'unbekannt')) {
+    console.error('Anfrage-Versand: Begrenzung erreicht (zu viele Anfragen in 10 Minuten)');
+    return antwort(429, { ok: false, fehler: 'Zu viele Anfragen, bitte später erneut versuchen' }, { 'Retry-After': '600' });
   }
 
   const nachricht = baueNachricht(geprueft.daten);

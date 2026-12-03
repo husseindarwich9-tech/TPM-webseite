@@ -30,6 +30,7 @@ sieht der Besucher „Erneut senden“, „Per E-Mail senden“ und „Anrufen�
 | 200 `{"ok": true}` | Mailserver hat angenommen |
 | 400 | Angaben ungültig (z. B. E-Mail-Adresse, PLZ, Einwilligung fehlt, Foto kein JPEG, mehr als 6 Fotos) |
 | 403 / 413 / 415 | fremde Herkunft, Anfrage zu groß, kein JSON |
+| 429 | zu viele Anfragen (Schutz vor Massenversand, siehe unten) |
 | 502 | Mailserver hat abgelehnt (z. B. falsches Passwort, Nachricht abgelehnt) oder ist nicht erreichbar |
 | 503 | Zugang nicht hinterlegt (Secrets fehlen) |
 | 504 | Mailserver antwortet nicht innerhalb von 25 Sekunden |
@@ -44,6 +45,11 @@ gesendet“ an.
   Zeilenumbrüche enthalten, damit keine Kopfzeilen (z. B. `Bcc:`) eingeschleust werden können.
 - Fotos nur als JPEG (geprüft am Dateianfang), nur Base64-Zeichen, höchstens 6 Stück à 4 MB.
 - Absender und Empfänger sind fest; es gibt keinen Weg, an eine andere Adresse zu senden.
+- Schutz vor Massenversand: je Cloudflare-Instanz höchstens 5 gültige Anfragen je IP-Adresse und 30 insgesamt in
+  10 Minuten (nur im Arbeitsspeicher gezählt, nichts gespeichert). Das stoppt Skripte, die von einer Adresse aus
+  senden; verteilte Angriffe über viele Adressen hält es nicht vollständig auf. Dafür wäre eine Ratenbegrenzung in
+  Cloudflare (setzt voraus, dass die Domain über Cloudflare läuft) oder Cloudflare Turnstile nötig (externer Dienst,
+  Datenschutzerklärung anpassen).
 - Keine Zugangs- oder Kundendaten in Antworten oder Protokollen (protokolliert wird nur Schritt und SMTP-Code).
 - `GET /api/anfrage` zeigt nur, ob der Zugang hinterlegt ist („Zugang hinterlegt“ / „Zugang fehlt“).
 
@@ -139,9 +145,10 @@ Mögliche Werte: `kundentyp` = `privat` | `gewerbe` · `dringlichkeit` = `akut` 
 
 ## Tests
 
-- `npm run test:versand`: prüft die Pages Function mit einem lokalen Test-Mailserver (47 Prüfungen) – gültige Anfrage
+- `npm run test:versand`: prüft die Pages Function mit einem lokalen Test-Mailserver (52 Prüfungen) – gültige Anfrage
   inkl. Kopfzeilen, Reply-To, allen Angaben und bytegleichen Fotoanhängen, alle Ablehnungsgründe ohne Verbindung zum
-  Mailserver, Anmeldefehler, Ablehnung, Zeitüberschreitung, nicht erreichbarer Server – und den ganzen Weg im Browser:
+  Mailserver, Begrenzung je IP-Adresse, Anmeldefehler, Ablehnung, Zeitüberschreitung, nicht erreichbarer Server – und den
+  ganzen Weg im Browser inklusive Doppelklick auf „Senden“ (genau eine Nachricht):
   „Anfrage gesendet“ erscheint erst nach der Annahme durch den Mailserver; bei Fehlern bleiben die Eingaben erhalten.
 - `npm run test:anfrage` (und `:handy`): das Formular selbst mit einem Test-Endpunkt (60 Prüfungen): Validierung in
   jedem Schritt, Foto-Fehler, Serverfehler, Netzwerkabbruch, Antwort ohne Bestätigung, Honeypot, Zeitprüfung,
