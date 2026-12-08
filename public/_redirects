@@ -1,0 +1,4 @@
+# Weiterleitungen für Cloudflare Pages (wird beim Build nach dist/ übernommen).
+# Gilt nicht für Pfade, die eine Pages Function bedient (hier nur /api/anfrage).
+# Temporär (302): Login des Projektportals auf der bisherigen Domain.
+/projects/login https://tpm-bau.de/projects/login 302

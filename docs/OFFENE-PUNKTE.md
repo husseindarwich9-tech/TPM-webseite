@@ -73,6 +73,11 @@ Empfehlung: Impressum und Datenschutzerklärung vor dem Livegang fachkundig prü
   online.
 - **Sicherheits-Header auf Cloudflare Pages:** erledigt (3. Dezember 2026) mit `public/_headers` (gleiche Werte wie die
   nginx-Vorlage); `check:livegang` prüft sie.
+- **Weiterleitung Projekt-Login (vorübergehend):** `public/_redirects` leitet genau `/projects/login` mit 302 auf
+  `https://tpm-bau.de/projects/login` weiter (Abfrageparameter bleiben erhalten; `/projects/login/` mit Schrägstrich
+  und Unterpfade nicht). Voraussetzung: `tpm-bau.de` (ohne `www`) liefert nach der Domain-Umstellung weiter die
+  bisherige Anwendung. Zeigt `tpm-bau.de` dann ebenfalls auf das Pages-Projekt oder leitet auf `www` weiter, entsteht
+  eine Endlosschleife. Wieder entfernen, sobald das Login umgezogen ist.
 - **Test auf echten Geräten** (iPhone/Safari, Android/Chrome, Windows-Laptop mit Mausrad und Trackpad), vor allem
   Scrollen im Ablauf-Abschnitt und Foto-Upload aus der Kamera (HEIC). In der Cloud-Umgebung getestet wurde nur
   Chromium (Desktop- und Handy-Profile).
