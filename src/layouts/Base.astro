@@ -90,9 +90,11 @@ const jsonLd = [business, ...schema];
         d.classList.add('js');
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           d.classList.add('motion');
-          // Sicherheitsnetz: Lädt das Animationsskript nicht, wird alles sichtbar.
+          // Sicherheitsnetz nur für den Bauraum der Leistungsseiten (die einzige Animation, die auf ein Skript
+          // wartet): Ist sein Skript nach 3,5 s nicht da, zeigt er den fertigen Raum. Alle anderen Animationen
+          // sind reines CSS und laufen unabhängig davon.
           setTimeout(function () {
-            if (!d.classList.contains('motion-ready')) d.classList.remove('motion');
+            if (!d.classList.contains('raum-bereit')) d.classList.add('raum-ruhe');
           }, 3500);
         }
       })();

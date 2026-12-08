@@ -401,6 +401,9 @@ const armRuhe = r1(90 - (Math.atan2(d[1], d[0]) * 180) / Math.PI - 15);
     width: 100%;
     height: auto;
     overflow: visible;
+    /* Die Animation ändert in jedem Bild Formen der Zeichnung. Layout-Eingrenzung: Der Browser rechnet dann nur
+       die Zeichnung neu, nicht die ganze Seite. Ohne paint-Eingrenzung, damit Werkzeuge über den Rand ragen dürfen. */
+    contain: layout;
   }
   .raum :global(.brick) {
     fill: none;
@@ -506,20 +509,25 @@ const armRuhe = r1(90 - (Math.atan2(d[1], d[0]) * 180) / Math.PI - 15);
     fill: #f3f1ec;
   }
 
-  /* Ruhezustand ohne Animation: fertiger Raum */
+  /* Ruhezustand ohne Animation: fertiger Raum. Kommt das Raum-Skript zu spät (Sicherheitsnetz im <head> setzt
+     .raum-ruhe), bleibt es ebenfalls beim fertigen Raum. */
   .raum :global(.old),
   .raum :global(.sprite) {
     display: none;
   }
-  :global(html.motion) .raum :global(.old) {
+  :global(html.motion:not(.raum-ruhe)) .raum :global(.old) {
     display: inline;
   }
-  :global(html.motion) .raum :global(.sprite) {
+  :global(html.motion:not(.raum-ruhe)) .raum :global(.sprite) {
     display: inline;
     opacity: 0;
   }
   /* Mit Animation: später hinzukommende Teile erst ausblenden (verhindert Aufblitzen) */
-  :global(html.motion) .raum :global(.st) {
+  :global(html.motion:not(.raum-ruhe)) .raum :global(.st) {
     opacity: 0;
   }
 </style>
+
+<script>
+  import '../scripts/raum';
+</script>

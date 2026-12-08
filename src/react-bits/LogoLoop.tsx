@@ -707,6 +707,99 @@ const createEngine = (
     }
   };
 
+  /* Angepasst für TPM: Gleichmäßige Fahrt im Grafikprozess statt in jedem Bild im JavaScript.
+     Läuft das Band ohne Eingriff mit konstanter Geschwindigkeit (der Normalfall), übernimmt eine Web-Animation
+     (Element.animate) die Verschiebung. Sie läuft im Compositor weiter, auch wenn der Hauptthread beschäftigt ist
+     (Scrollen, Laden), und belegt ihn nicht in jedem Bild. Sobald etwas anderes gefragt ist (Hover bremst ab, Ziehen,
+     Fokus, Größenänderung), wird die aktuelle Lage übernommen und die bisherige Bildschleife rechnet weiter. */
+  let cruise: { anim: Animation; from: number; v: number; P: number; lead: number } | null = null;
+  const cruiseOffset = () => {
+    if (!cruise) return st.offset;
+    const t = Number(cruise.anim.currentTime ?? 0) / 1000;
+    const P = cruise.P;
+    return (((cruise.from + cruise.v * t) % P) + P) % P;
+  };
+  const stopCruise = () => {
+    if (!cruise) return;
+    st.offset = cruiseOffset();
+    cruise.anim.cancel();
+    cruise = null;
+    if (st.geo && st.period > 0) render(performance.now());
+  };
+  const canCruise = (cfg: LoopConfig) =>
+    typeof track.animate === 'function' &&
+    !!st.geo &&
+    st.geo.mode === 'line' &&
+    !st.geo.tilted &&
+    st.geo.focus <= 0 &&
+    cfg.focus <= 0 &&
+    cfg.magnify <= 0 &&
+    !cfg.step &&
+    !(cfg.scrollBoost > 0) &&
+    st.introDone &&
+    st.introStart < 0 &&
+    !st.itemMode &&
+    !st.drag &&
+    !st.seek &&
+    !st.move &&
+    !st.glide &&
+    !st.focused &&
+    !st.reduced &&
+    st.mag === 0;
+  const startCruise = (cfg: LoopConfig) => {
+    const geo = st.geo as Geometry;
+    const v = st.velocity;
+    const P = st.period;
+    const at = (o: number) => {
+      const T = (-o - geo.lead).toFixed(2);
+      return cfg.vertical ? `translate3d(0px, ${T}px, 0px)` : `translate3d(${T}px, 0px, 0px)`;
+    };
+    const anim = track.animate([{ transform: at(st.offset) }, { transform: at(st.offset + Math.sign(v) * P) }], {
+      duration: (P / Math.abs(v)) * 1000,
+      iterations: Infinity,
+      easing: 'linear'
+    });
+    cruise = { anim, from: st.offset, v, P, lead: geo.lead };
+  };
+
+  /* Angepasst für TPM: Einblendung der Logos (nacheinander, von links nach rechts) im einfachen Band als
+     Web-Animation je Logo. Bisher rechnete die Bildschleife dafür gut eine Sekunde lang in jedem Bild Lage und
+     Deckkraft jedes Logos neu, und zwar genau dann, wenn das Band beim Scrollen ins Bild kam. Gleicher Verlauf:
+     Dauer 0,7 s, Versatz nach Lage im Band bis 0,45 s, 14 px von unten, kubisches Ausklingen. */
+  const introPerAnimation = (cfg: LoopConfig) => {
+    const geo = st.geo;
+    if (
+      typeof track.animate !== 'function' ||
+      !geo ||
+      geo.mode !== 'line' ||
+      geo.tilted ||
+      geo.focus > 0 ||
+      cfg.focus > 0 ||
+      cfg.magnify > 0 ||
+      cfg.vertical
+    ) {
+      return false;
+    }
+    const L = st.length;
+    const T = -st.offset - geo.lead;
+    for (const it of st.items) {
+      // Nur Logos, die jetzt im Band zu sehen sind. Kopien außerhalb waren auch bisher beim Hereinkommen schon voll
+      // eingeblendet (sie lagen unter der Randüberblendung); ihre Animation würde Chrome nicht im Grafikprozess
+      // ausführen („keine sichtbare Änderung“), sondern in jedem Bild im Hauptthread.
+      const mitte = T + it.center;
+      if (mitte + it.size / 2 < 0 || mitte - it.size / 2 > L) continue;
+      const pos = clamp(mitte / Math.max(1, L), 0, 1);
+      it.el.animate(
+        [
+          { opacity: 0, transform: 'translate3d(0px, 14px, 0px)' },
+          { opacity: 1, transform: 'translate3d(0px, 0px, 0px)' }
+        ],
+        { duration: INTRO_TIME * 1000, delay: pos * INTRO_STAGGER * 1000, easing: 'cubic-bezier(0.33, 1, 0.68, 1)', fill: 'backwards' }
+      );
+    }
+    return true;
+  };
+
   const frame = (now: number) => {
     st.raf = 0;
     if (st.destroyed || !st.geo || st.period <= 0) return;
@@ -717,7 +810,13 @@ const createEngine = (
     let busy = false;
     if (st.introStart === -1 && !st.introDone && st.visible) {
       if (cfg.intro && !st.reduced) {
-        st.introStart = now;
+        // Angepasst für TPM: Im einfachen Band die Einblendung als Web-Animation je Logo (siehe introPerAnimation)
+        if (introPerAnimation(cfg)) {
+          st.introStart = -2;
+          st.introDone = true;
+        } else {
+          st.introStart = now;
+        }
       } else {
         st.introDone = true;
       }
@@ -735,6 +834,20 @@ const createEngine = (
     const paused = st.focused || (st.hovered && cfg.hoverValue !== undefined);
     const pausedSpeed = st.focused ? 0 : (cfg.hoverValue ?? 0);
     let target = st.reduced ? 0 : paused ? pausedSpeed * travel * cfg.dirSign : cfg.speed * cfg.dirSign;
+    if (cruise) {
+      // Fährt das Band schon im Grafikprozess und ist nichts anderes gefragt: nichts zu tun
+      if (
+        cruise.v === target &&
+        cruise.P === st.period &&
+        cruise.lead === st.geo.lead &&
+        st.visible &&
+        !(st.pointerInside && cfg.magnify > 0) &&
+        canCruise(cfg)
+      ) {
+        return;
+      }
+      stopCruise();
+    }
     if (cfg.scrollBoost > 0 && !st.reduced) {
       st.scrollVel *= Math.exp(-dt / 0.18);
       if (Math.abs(st.scrollVel) > 1) busy = true;
@@ -800,7 +913,10 @@ const createEngine = (
       st.magReady = false;
     }
     render(now);
-    if (busy && st.visible && !st.destroyed) st.raf = requestAnimationFrame(frame);
+    if (busy && st.visible && !st.destroyed) {
+      if (st.velocity !== 0 && st.velocity === target && canCruise(cfg)) startCruise(cfg);
+      else st.raf = requestAnimationFrame(frame);
+    }
   };
 
   const wake = () => {
@@ -842,6 +958,7 @@ const createEngine = (
 
   const onDown = (e: PointerEvent) => {
     st.pressedAt = performance.now();
+    stopCruise();
     if (!config.current.draggable || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const [x, y] = local(e);
     if (e.pointerType !== 'touch') st.pointer = [x, y];
@@ -936,6 +1053,7 @@ const createEngine = (
   const onFocusIn = (e: FocusEvent) => {
     const target = e.target as Node | null;
     if (performance.now() - st.pressedAt < 800) return;
+    stopCruise();
     st.focused = true;
     const it = st.items.find(item => item.el.contains(target));
     if (it && st.geo) {
@@ -963,6 +1081,7 @@ const createEngine = (
   };
 
   const onScroll = () => {
+    if (!(config.current.scrollBoost > 0)) return;
     const now = performance.now();
     const y = window.scrollY;
     if (st.scrollT && now > st.scrollT) {
@@ -997,6 +1116,7 @@ const createEngine = (
   let resizeObserver: ResizeObserver | null = null;
   const observed = new Set<Element>();
   const refresh = () => {
+    stopCruise();
     collect();
     measure();
     if (resizeObserver) {
@@ -1016,6 +1136,7 @@ const createEngine = (
 
   if (typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(() => {
+      stopCruise();
       measure();
       if (st.geo && st.period > 0) render(performance.now());
       wake();
@@ -1030,6 +1151,11 @@ const createEngine = (
       entries => {
         const entry = entries[entries.length - 1];
         st.visible = entry.isIntersecting;
+        // Außerhalb des Bildes hält auch die Fahrt im Grafikprozess an
+        if (cruise) {
+          if (st.visible) cruise.anim.play();
+          else cruise.anim.pause();
+        }
         if (st.visible) wake();
       },
       { threshold: 0.1 }
@@ -1044,6 +1170,8 @@ const createEngine = (
 
   const destroy = () => {
     st.destroyed = true;
+    cruise?.anim.cancel();
+    cruise = null;
     if (st.raf) cancelAnimationFrame(st.raf);
     root.removeEventListener('pointerenter', onEnter);
     root.removeEventListener('pointerleave', onLeave);

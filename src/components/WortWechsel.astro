@@ -1,0 +1,40 @@
+---
+// Wechselndes Wort (Einstieg der Startseite). Ohne JavaScript steht das erste Wort fest da.
+// Bewegung: scripts/wortwechsel.ts (Web-Animationen im Grafikprozess statt React/Motion).
+import '../react-bits/RotatingText.css';
+
+interface Props {
+  texte: string[];
+  /** Anzeigedauer je Wort in ms */
+  intervall?: number;
+  class?: string;
+}
+const { texte, intervall = 2400, class: klasse } = Astro.props;
+const erstes = texte[0] ?? '';
+const teile = erstes.split(' ');
+---
+<span class:list={['text-rotate', klasse]} data-wortwechsel data-texte={JSON.stringify(texte)} data-intervall={intervall}>
+  <span class="text-rotate-sr-only">{erstes}</span>
+  <span class="text-rotate" aria-hidden="true">
+    {
+      teile.map((wort, i) => (
+        <span class="text-rotate-word">
+          <span class="text-rotate-element">{wort}</span>
+          {i < teile.length - 1 && <span class="text-rotate-space"> </span>}
+        </span>
+      ))
+    }
+  </span>
+</span>
+
+<style>
+  /* Skalierung der Fläche beim Wortwechsel geht von der linken oberen Ecke aus (die linke Kante bleibt stehen) */
+  [data-wortwechsel],
+  [data-wortwechsel] > .text-rotate {
+    transform-origin: 0 0;
+  }
+</style>
+
+<script>
+  import '../scripts/wortwechsel';
+</script>

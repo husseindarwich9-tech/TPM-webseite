@@ -37,5 +37,5 @@ ausgeben und nie Logos in Fotos montieren.
 
 | Komponente | Quelle | Lizenz |
 |---|---|---|
-| `RotatingText`, `LogoLoop`, `SpotlightCard`, `Magnet` (`src/react-bits/`) | [React Bits](https://github.com/DavidHDev/react-bits) von David Haz, teils leicht angepasst | MIT mit Commons Clause (`src/react-bits/LICENSE.md`): Nutzung in der Webseite erlaubt, auch kommerziell; die Komponenten selbst dürfen nicht weiterverkauft werden |
+| `LogoLoop`, `SpotlightCard`, `Magnet` (`src/react-bits/`), Effekt des wechselnden Worts nach `RotatingText` (`src/scripts/wortwechsel.ts`, Stil `src/react-bits/RotatingText.css`) | [React Bits](https://github.com/DavidHDev/react-bits) von David Haz, teils angepasst | MIT mit Commons Clause (`src/react-bits/LICENSE.md`): Nutzung in der Webseite erlaubt, auch kommerziell; die Komponenten selbst dürfen nicht weiterverkauft werden |
 | GSAP, Motion, React, Astro | npm-Pakete | jeweilige Open-Source-Lizenz der Pakete |

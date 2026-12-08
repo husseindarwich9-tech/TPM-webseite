@@ -1,7 +1,7 @@
 # TPM Bau GmbH – Webseite
 
 Neue Webseite der TPM Bau GmbH (Berlin), Version 4. Statisch generiert mit [Astro](https://astro.build), Animationen
-mit GSAP (ScrollTrigger) und einzelnen Komponenten aus [React Bits](https://github.com/DavidHDev/react-bits).
+mit GSAP (nur Raum-Animation der Leistungsseiten) und einzelnen Komponenten aus [React Bits](https://github.com/DavidHDev/react-bits).
 Keine Cookies, kein Tracking, Schriften lokal. Anfragen verschickt eine Cloudflare Pages Function über das one.com-Postfach.
 
 - **Designidee:** [`docs/PLAN.md`](docs/PLAN.md)
@@ -128,12 +128,17 @@ setzen.
 
 - **Astro 7**, rein statische Ausgabe, `trailingSlash: always`, Sitemap über `@astrojs/sitemap`
 - **React-Inseln** (`@astrojs/react`): Nur einzelne Bausteine sind React, der Rest ist statisches HTML.
-  Aus React Bits (`src/react-bits/`, Lizenz liegt bei): `RotatingText` (wechselndes Gewerk), `LogoLoop`
-  (Auftraggeber-Laufband), `SpotlightCard` (Lichtschein-Karten), `Magnet` (Anfrage-Knopf).
-  `SpotlightCard` und `Magnet` werden nur auf Geräten mit Maus geladen (`client:media`).
+  Aus React Bits (`src/react-bits/`, Lizenz liegt bei): `LogoLoop` (Auftraggeber-Laufband), `SpotlightCard`
+  (Lichtschein-Karten), `Magnet` (Anfrage-Knopf). `SpotlightCard` und `Magnet` werden nur auf Geräten mit Maus
+  geladen (`client:media`), das Laufband im Leerlauf nach dem Laden (`client:idle`, nicht erst beim Hereinscrollen).
+- **Wechselndes Gewerk im Einstieg** (`src/components/WortWechsel.astro`, `src/scripts/wortwechsel.ts`): Nachbau des
+  Effekts von React Bits `RotatingText` ohne React und Motion, als Web-Animation im Grafikprozess.
 - **Raum-Illustration** (`src/components/BauRaum.astro`): Auf jeder Leistungsseite zeigt der isometrische Raum den
-  Zustand vor dem Gewerk und spielt dieses Gewerk in Schleife (`src/scripts/bauraum.ts`, `src/scripts/handwerk.ts`).
-- **GSAP 3 + ScrollTrigger**: Raum-Animationen auf den Leistungsseiten.
+  Zustand vor dem Gewerk und spielt dieses Gewerk in Schleife (`src/scripts/bauraum.ts`, `src/scripts/raum.ts`).
+- **GSAP 3**: nur für die Raum-Animationen, nur auf den Leistungsseiten geladen (über `BauRaum.astro`). Sichtbarkeit
+  per IntersectionObserver statt ScrollTrigger (keine Dauerschleife im Hintergrund).
+- **Leistung:** Dauerhaft laufende Bewegungen (Laufbänder, wechselndes Wort) laufen als CSS- bzw. Web-Animation im
+  Grafikprozess, nicht Bild für Bild im JavaScript. Messwerte und Ursachen: `docs/PERFORMANCE.md`.
 - **Natives Scrollen:** Kein weiches Nachgleiten (Lenis), keine gestapelten Karten und keine Bilder oder Linien,
   die sich erst beim Hinscrollen aufdecken. Das wirkte beim Präsentieren wie Hängen; die Seite scrollt jetzt so
   direkt wie der Browser selbst. Die Ablauf-Karten der Startseite kippen beim Scrollen hoch und werden beim

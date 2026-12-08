@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Split from '../components/Split.astro';
 import Icon from '../components/Icon.astro';
 import TradeDrawing from '../components/TradeDrawing.astro';
-import RotatingText from '../react-bits/RotatingText';
+import WortWechsel from '../components/WortWechsel.astro';
 import Magnet from '../react-bits/Magnet';
 import PlanRaster from '../components/PlanRaster.astro';
 import GewerkeGrid from '../components/GewerkeGrid.astro';
@@ -73,15 +73,7 @@ const ablauf = [
       <div class="hero__trades" data-hero-fade style="--i:2">
         <span class="hero__trades-label">Alle Gewerke aus einer Hand:</span>
         <span class="hero__slot">
-          <RotatingText
-            client:idle
-            texts={gewerke}
-            mainClassName="hero__rotate"
-            splitBy="words"
-            staggerDuration={0.03}
-            rotationInterval={2400}
-            effect="slide"
-          />
+          <WortWechsel texte={gewerke} intervall={2400} class="hero__rotate" />
         </span>
       </div>
       <p class="hero__lead" data-hero-fade style="--i:3">
@@ -123,8 +115,10 @@ const ablauf = [
       <h2 id="clients-title" class="label">Auftraggeber (Auswahl)</h2>
     </div>
     <div class="clients__loop">
+      <!-- client:idle statt client:visible: React lädt im Leerlauf nach dem Laden, nicht erst mitten im Scrollen
+           (das Hydrieren beim Hereinscrollen erzeugte auf Handys einen spürbaren Hänger) -->
       <AuftraggeberLoop
-        client:visible
+        client:idle
         namen={firma.auftraggeber}
         logos={Object.fromEntries(
           firma.auftraggeber.flatMap((n) => {
@@ -204,7 +198,7 @@ const ablauf = [
     </div>
     <div class="clients__loop suppliers__loop" style={`--anzahl: ${firma.zulieferer.length}`}>
       <AuftraggeberLoop
-        client:visible
+        client:idle
         namen={firma.zulieferer}
         logos={Object.fromEntries(
           firma.zulieferer.flatMap((n) => {
